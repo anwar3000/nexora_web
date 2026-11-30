@@ -8,6 +8,11 @@ declare(strict_types=1);
 const LLCT_DATA = __DIR__ . '/../data/company.json';
 const LLCT_CONF = '/etc/llct/config.php';
 
+/* PHP 7.4 compatibility (Raspberry Pi OS Bullseye ships PHP 7.4; these exist natively from PHP 8) */
+if (!function_exists('str_contains'))    { function str_contains($h, $n): bool    { return $n === '' || strpos((string)$h, (string)$n) !== false; } }
+if (!function_exists('str_starts_with')) { function str_starts_with($h, $n): bool { return $n === '' || strncmp((string)$h, (string)$n, strlen((string)$n)) === 0; } }
+if (!function_exists('str_ends_with'))   { function str_ends_with($h, $n): bool   { return $n === '' || substr((string)$h, -strlen((string)$n)) === (string)$n; } }
+
 function cfg(): array {
     static $c = null;
     if ($c === null) {
@@ -19,7 +24,10 @@ function cfg(): array {
             'admin_password_hash' => '',   // php -r 'echo password_hash("yourpass", PASSWORD_DEFAULT), "\n";'
             'rate_per_hour' => 5,
         ];
-        if (is_file(LLCT_CONF)) { $o = require LLCT_CONF; if (is_array($o)) $c = array_merge($c, $o); }
+        if (is_file(LLCT_CONF) && is_readable(LLCT_CONF)) {
+            try { $o = include LLCT_CONF; if (is_array($o)) $c = array_merge($c, $o); }
+            catch (\Throwable $e) { error_log('llct: mistake in ' . LLCT_CONF . ' line ' . $e->getLine() . ': ' . $e->getMessage()); }
+        }
         if (getenv('LLCT_DB')) $c['db'] = getenv('LLCT_DB');   // used by local tests
     }
     return $c;

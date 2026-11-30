@@ -106,6 +106,9 @@ head('Dev console — ' . ucfirst($tab));
 <header class="top"><div class="brand">LLCT <b>Dev</b> <span class="mut host"><?= $h(gethostname()) ?></span></div>
 <nav><a href="?tab=health"<?= $tab === 'health' ? ' class="on"' : '' ?>>Health</a><a href="?tab=deploy"<?= $tab === 'deploy' ? ' class="on"' : '' ?>>Deploy</a><a href="?tab=history"<?= $tab === 'history' ? ' class="on"' : '' ?>>History</a><?= $hash !== '' ? '<a href="?logout=1">Sign out</a>' : '' ?></nav></header>
 <?php if ($fl): ?><div class="flash <?= $h($fl[0]) ?>"><?= $h($fl[1]) ?></div><?php endif; ?>
+<?php if (!empty($GLOBALS['LLCT_CONF_ERROR'])): ?><div class="flash err"><b>Settings file problem:</b> <?= $h($GLOBALS['LLCT_CONF_ERROR']) ?></div><?php endif; ?>
+<?php if (!class_exists('ZipArchive')): ?><div class="flash err">PHP zip extension missing — deploys won't work until you run <code>sudo apt install php-zip && sudo systemctl restart apache2</code></div><?php endif; ?>
+<?php if (!in_array('sqlite', PDO::getAvailableDrivers(), true)): ?><div class="flash err">PHP SQLite missing — run <code>sudo apt install php-sqlite3 && sudo systemctl restart apache2</code></div><?php endif; ?>
 
 <?php
 /* ---------- preview a staged upload ---------- */

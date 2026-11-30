@@ -7,11 +7,34 @@ declare(strict_types=1);
 const LLCT_CONF = '/etc/llct/config.php';
 const DEV_ROOT = __DIR__;
 
+/* PHP 7.4 compatibility (Raspberry Pi OS Bullseye ships PHP 7.4; these exist natively from PHP 8) */
+if (!function_exists('str_contains'))    { function str_contains($h, $n): bool    { return $n === '' || strpos((string)$h, (string)$n) !== false; } }
+if (!function_exists('str_starts_with')) { function str_starts_with($h, $n): bool { return $n === '' || strncmp((string)$h, (string)$n, strlen((string)$n)) === 0; } }
+if (!function_exists('str_ends_with'))   { function str_ends_with($h, $n): bool   { return $n === '' || substr((string)$h, -strlen((string)$n)) === (string)$n; } }
+
+/* Show fatal errors on screen instead of a blank white page (this console is LAN-only, so that is safe). */
+ini_set('display_errors', '0');
+register_shutdown_function(function () {
+    $e = error_get_last();
+    if (!$e || !in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) return;
+    if (!headers_sent()) { http_response_code(500); header('Content-Type: text/html; charset=utf-8'); }
+    echo '<div style="font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:40px auto;padding:20px 24px;border:1px solid #fecaca;background:#fff7f7;border-radius:12px;color:#7f1d1d">'
+       . '<h2 style="margin:0 0 8px">Dev console — PHP error</h2><p style="margin:0 0 8px"><b>' . htmlspecialchars($e['message']) . '</b></p>'
+       . '<p style="margin:0;color:#64748b">' . htmlspecialchars($e['file']) . ' line ' . (int)$e['line'] . ' · PHP ' . PHP_VERSION . '</p>'
+       . '<p style="margin:10px 0 0;color:#64748b">Send this message to support, or check: <code>sudo tail -n 20 /var/log/apache2/error.log</code></p></div>';
+});
+
 function cfg(): array {
     static $c = null;
     if ($c === null) {
         $c = ['dev_allow_ips' => ['192.168.10.0/24'], 'dev_password_hash' => ''];
-        if (is_file(LLCT_CONF)) { $o = @include LLCT_CONF; if (is_array($o)) $c = array_merge($c, $o); }
+        if (is_file(LLCT_CONF)) {
+            if (!is_readable(LLCT_CONF)) { $GLOBALS['LLCT_CONF_ERROR'] = LLCT_CONF . ' is not readable by the web server — run: sudo chgrp www-data ' . LLCT_CONF . ' && sudo chmod 640 ' . LLCT_CONF; }
+            else {
+                try { $o = include LLCT_CONF; if (is_array($o)) $c = array_merge($c, $o); else $GLOBALS['LLCT_CONF_ERROR'] = LLCT_CONF . ' must end with  return [ ... ];'; }
+                catch (\Throwable $e) { $GLOBALS['LLCT_CONF_ERROR'] = 'Mistake in ' . LLCT_CONF . ' line ' . $e->getLine() . ': ' . $e->getMessage() . ' — check the quotes and commas (use single quotes around the password hash).'; }
+            }
+        }
         if (getenv('LLCT_DEV_ALLOW')) $c['dev_allow_ips'] = explode(',', getenv('LLCT_DEV_ALLOW'));   // local tests
     }
     return $c;
