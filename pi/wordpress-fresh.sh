@@ -5,6 +5,7 @@
 #    sudo bash /opt/llct-sites/pi/wordpress-fresh.sh                              ← install a clean sample site
 #    sudo bash /opt/llct-sites/pi/wordpress-fresh.sh --set-url https://llct.net   ← go live (after the import)
 #    sudo cat /root/llct-wordpress.txt                                            ← show the login again
+#    sudo LLCT_WP_DBPASS='YourDbPass' bash /opt/llct-sites/pi/wordpress-fresh.sh   ← choose the database password
 #
 #  Creates: database + user, WordPress (latest that runs on this Pi's PHP), admin user "llctadmin" with a
 #  strong random password (shown once, saved to /root/llct-wordpress.txt — only root can read it),
@@ -94,7 +95,7 @@ ok "WordPress $(sed -n "s/^\$wp_version = '\([^']*\)'.*/\1/p" "$WEB/wp-includes/
 
 # ---------------------------------------------------------------- 3. database + config
 step "3. Database and settings"
-DBPASS=$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24)
+DBPASS=${LLCT_WP_DBPASS:-$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24)}   # your own: sudo LLCT_WP_DBPASS='…' bash wordpress-fresh.sh
 mysql -e "CREATE DATABASE \`$DB\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
           CREATE USER IF NOT EXISTS '$DBUSER'@'localhost' IDENTIFIED BY '$DBPASS';
           ALTER USER '$DBUSER'@'localhost' IDENTIFIED BY '$DBPASS';
