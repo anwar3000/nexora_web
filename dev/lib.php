@@ -165,7 +165,7 @@ function stage_zip(string $zipPath, string $origName, string $site): array {
     if ($blocked) throw new RuntimeException($T['label'] . ' is a static site — script files are not allowed: ' . htmlspecialchars(implode(', ', array_slice($blocked, 0, 5))) . (count($blocked) > 5 ? ' …' : ''));
 
     // a zip made by "Compress folder" has one top folder (e.g. o2iot-website/) — deploy its contents
-    $tops = array_unique(array_map(fn($n) => explode('/', $n)[0], $names));
+    $tops = array_unique(array_map(function ($n) { return explode('/', $n)[0]; }, $names));
     $strip = (count($tops) === 1 && str_contains($names[0], '/')) ? $tops[0] . '/' : '';
 
     $id = date('Ymd-His') . '-' . bin2hex(random_bytes(3));
@@ -305,7 +305,7 @@ function site_status(string $site): array {
 function backups(string $site): array {
     $out = [];
     foreach (glob(dcfg()['backups'] . "/$site/*.zip") ?: [] as $f) $out[] = ['name' => basename($f), 'size' => filesize($f), 'time' => filemtime($f)];
-    usort($out, fn($a, $b) => $b['time'] <=> $a['time']);
+    usort($out, function ($a, $b) { return $b['time'] <=> $a['time']; });
     return $out;
 }
 

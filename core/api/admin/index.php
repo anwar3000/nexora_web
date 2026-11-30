@@ -12,7 +12,7 @@ header('Cache-Control: no-store');
 header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'");
 
 $C = company(); $SITES = $C['sites'] ?? [];
-$h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+$h = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
 if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 $csrf = $_SESSION['csrf'];
 $self = strtok($_SERVER['REQUEST_URI'], '?');

@@ -13,7 +13,7 @@ header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-in
 $csrf = $_SESSION['csrf'];
 
 $D = dcfg(); $TG = $D['targets'];
-$h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+$h = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
 $self = strtok($_SERVER['REQUEST_URI'], '?');
 $go = function (array $q = []) use ($self) {
     $url = $self . ($q ? '?' . http_build_query($q) : '');

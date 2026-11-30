@@ -14,7 +14,7 @@ $section = $_GET['section'] ?? '';
 if ($section !== '') {
     if (!array_key_exists($section, $d)) json_out(['ok' => false, 'error' => 'unknown section'], 404);
     $out = $d[$section];
-    if ($section === 'products' && !empty($_GET['site'])) $out = array_values(array_filter($out, fn($p) => $p['site'] === $_GET['site']));
+    if ($section === 'products' && !empty($_GET['site'])) $out = array_values(array_filter($out, function ($p) { return $p['site'] === $_GET['site']; }));
     json_out(['ok' => true, $section => $out]);
 }
 json_out(['ok' => true] + $d);
