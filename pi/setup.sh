@@ -48,7 +48,7 @@ done
 install -m 644 $REPO/pi/apache/000-default.conf /etc/apache2/sites-available/000-default.conf
 a2ensite -q 000-default >/dev/null
 install -m 644 $REPO/pi/apache/llct-preview.conf /etc/apache2/sites-available/llct-preview.conf
-a2ensite -q llct-preview >/dev/null   # LAN previews on ports 8081-8084
+a2ensite -q llct-preview >/dev/null   # LAN previews on ports 4041-4044
 # lighter Apache for a Pi
 if [[ -f /etc/apache2/mods-available/mpm_prefork.conf ]]; then
   sed -i 's/MaxRequestWorkers\s\+[0-9]\+/MaxRequestWorkers 40/' /etc/apache2/mods-available/mpm_prefork.conf || true

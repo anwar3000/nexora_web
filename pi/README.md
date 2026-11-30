@@ -2,7 +2,7 @@
 
 ```
 Visitor ──https──▶ Cloudflare (DNS, SSL, www→apex, cache) ──Cloudflare Tunnel──▶ Raspberry Pi
-                                                                     cloudflared → Apache :8081-8084 (one port per site)
+                                                                     cloudflared → Apache :4041-4044 (one port per site)
    nexoracctv.com  → /var/www/html/nexora     (static, from sites/nexora)
    llct.ae         → /var/www/html/ae         (static, from sites/ae)
    o2iot.ae        → /var/www/html/o2iot      (static, from sites/o2iot)
@@ -54,10 +54,10 @@ Enquiries are **always saved** in the database even if e-mail isn't set up yet �
 
    | Public hostname | Service |
    |---|---|
-   | `nexoracctv.com`, `www.nexoracctv.com` | `HTTP` · `localhost:8081` |
-   | `llct.ae`, `www.llct.ae` | `HTTP` · `localhost:8082` |
-   | `o2iot.ae`, `www.o2iot.ae` | `HTTP` · `localhost:8083` |
-   | `llct.net`, `www.llct.net` | `HTTP` · `localhost:8084` |
+   | `nexoracctv.com`, `www.nexoracctv.com` | `HTTP` · `localhost:4041` |
+   | `llct.ae`, `www.llct.ae` | `HTTP` · `localhost:4042` |
+   | `o2iot.ae`, `www.o2iot.ae` | `HTTP` · `localhost:4043` |
+   | `llct.net`, `www.llct.net` | `HTTP` · `localhost:4044` |
 
    Cloudflare creates the DNS records itself. Visitors never see the ports — they open `https://llct.ae` as usual.
    *(Prefer a config file? See `pi/cloudflared/config.yml`.)*
@@ -119,9 +119,9 @@ GitHub is optional: `sudo /opt/llct-sites/pi/deploy.sh` still deploys the git ve
 Don't mix both for the same site without care: a git deploy replaces what was uploaded.
 
 ### Site ports (Cloudflare + office preview)
-Each website has its own port: `8081` nexoracctv.com · `8082` llct.ae · `8083` o2iot.ae · `8084` llct.net.
-Cloudflare Tunnel uses them (`localhost:808x`), and on the office network the same ports are live previews:
-`http://192.168.10.250:8082` = exactly what visitors of llct.ae see. Only localhost and 192.168.10.x can open them.
+Each website has its own port: `4041` nexoracctv.com · `4042` llct.ae · `4043` o2iot.ae · `4044` llct.net.
+Cloudflare Tunnel uses them (`localhost:404x`), and on the office network the same ports are live previews:
+`http://192.168.10.250:4042` = exactly what visitors of llct.ae see. Only localhost and 192.168.10.x can open them.
 Links are on the Dev console Health page. (`http://192.168.10.250/ae` does not exist: by IP address only `/dev` is served.)
 
 ## 6. Everyday use

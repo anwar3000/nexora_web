@@ -40,7 +40,7 @@ $fmtUp = function (float $s): string { $d = intdiv((int)$s, 86400); $hh = intdiv
 <section class="card"><h3>Websites on this Pi</h3>
   <table class="mini"><tr><th>Site</th><th>Folder</th><th>Live version</th><th>Deployed</th><th>Size</th><th>Status</th></tr>
   <?php foreach ($H['sites'] as $s): $v = $s['version'] ?? []; ?>
-    <tr><td><b><?= $h($s['label']) ?></b><?php $pp = ['nexora' => 8081, 'ae' => 8082, 'o2iot' => 8083, 'net' => 8084][$s['key']] ?? null; if ($pp && $s['exists']): ?><br><a href="http://<?= $h(explode(':', $_SERVER['HTTP_HOST'])[0]) ?>:<?= $pp ?>/" target="_blank" rel="noopener"><small>preview :<?= $pp ?> ↗</small></a><?php endif; ?></td><td><code><?= $h($s['path']) ?></code></td><td><?= !empty($v['version']) ? 'v' . $h($v['version']) : '—' ?></td>
+    <tr><td><b><?= $h($s['label']) ?></b><?php $pp = ['nexora' => 4041, 'ae' => 4042, 'o2iot' => 4043, 'net' => 4044][$s['key']] ?? null; if ($pp && $s['exists']): ?><br><a href="http://<?= $h(explode(':', $_SERVER['HTTP_HOST'])[0]) ?>:<?= $pp ?>/" target="_blank" rel="noopener"><small>preview :<?= $pp ?> ↗</small></a><?php endif; ?></td><td><code><?= $h($s['path']) ?></code></td><td><?= !empty($v['version']) ? 'v' . $h($v['version']) : '—' ?></td>
     <td><small><?= $h($v['deployed'] ?? ($v['built'] ?? '')) ?><?= !empty($v['via']) ? '<br>' . $h($v['via']) : (!empty($v['commit']) ? '<br>git ' . $h($v['commit']) : '') ?></small></td>
     <td><?= $s['size'] !== null ? bytes($s['size']) : '—' ?></td>
     <td><span class="pill <?= $s['exists'] ? ($s['writable'] ? 'ok' : 'warn') : 'off' ?>"><?= $s['exists'] ? ($s['writable'] ? 'ok' : 'not writable') : 'missing' ?></span></td></tr>
