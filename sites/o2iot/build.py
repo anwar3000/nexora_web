@@ -1,73 +1,63 @@
 #!/usr/bin/env python3
-"""Builds o2iot.ae (Oxygen O2 IoT): sites/o2iot/src/pages/*.body.html -> sites/o2iot/public/*.html.
-Shared company data and product catalogue: core/data/company.json."""
-import pathlib, sys
+"""Builds o2iot.ae from the hand-made O2 design in sites/o2iot/src/site/ (edit the pages THERE).
+It copies the site to sites/o2iot/public/ and only adds:
+  • the version number at the bottom of every page (footer .fbot)
+  • /version.json
+  • image/PDF links made relative (/assets/...) so they load from the Pi
+  • pi/o2iot-media.txt — the list of photos/PDFs the pages use (fetched onto the Pi by pi/fetch-o2-media.sh;
+    they are not in git because they are large: assets/images + assets/files stay on the server)
+Page names are unchanged, so Google results and old links keep working."""
+import pathlib, re, shutil, sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'core' / 'lib'))
 import llct
-from llct import I, WA, CT, CO, SITES, esc
 
-NAV = [('index.html', 'Home'), ('solutions.html', 'Solutions'), ('index.html#how', 'How it works'), ('index.html#faq', 'FAQ'), ('contact.html', 'Contact')]
-MARK = '<span class="o2mark" aria-hidden="true">O<sub>2</sub></span>'
+SRC, OUT = HERE / 'src' / 'site', HERE / 'public'
+if OUT.exists(): shutil.rmtree(OUT)
+shutil.copytree(SRC, OUT)
 
-def header(cur):
-    links = ''.join(f'<a href="{h}"{" aria-current=page" if h == cur else ""}>{t}</a>' for h, t in NAV)
-    return f'''<header class="hdr"><div class="wrap">
-  <a class="logo" href="index.html" aria-label="Oxygen O2 home">{MARK}<span>Oxygen O2<small>MONITOR &amp; CONTROL</small></span></a>
-  <nav class="nav" id="nav" aria-label="Main">{links}</nav>
-  <a class="btn btn-p btn-sm btn-hdr" href="contact.html">Book a demo</a>
-  <button class="burger" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false">{I['menu']}</button>
-</div></header>'''
+media = set()
+for f in sorted(OUT.rglob('*')):
+    if f.suffix not in ('.html', '.css', '.js', '.xml'): continue
+    s = f.read_text(encoding='utf-8'); o = s
+    for m in re.finditer(r'(?:https://o2iot\.ae)?/?(assets/(?:images|files)/[^"\'()\s,]+)', s):
+        media.add(m.group(1))
+    if f.suffix == '.html':
+        # load photos from this server (keeps canonical / og:image meta tags absolute)
+        # every photo/PDF reference → /assets/... except <meta content=...> and JSON-LD (search engines need absolute URLs)
+        keep = {}
+        def hold(m): keep[len(keep)] = m.group(0); return f'\x00{len(keep) - 1}\x00'
+        s = re.sub(r'<meta[^>]+>|<script type="application/ld\+json">.*?</script>', hold, s, flags=re.S)
+        s = s.replace('https://o2iot.ae/assets/', '/assets/')
+        s = re.sub(r'\x00(\d+)\x00', lambda m: keep[int(m.group(1))], s)
+        # version stamp in the footer
+        s = re.sub(r'(<div class="fbot">\s*<span>.*?registered trademark\.)(</span>)', lambda m: m.group(1) + ' &nbsp;|&nbsp; ' + llct.version_html() + m.group(2), s, count=1, flags=re.S)
+    if s != o: f.write_text(s, encoding='utf-8')
 
-FOOTER = f'''<footer><div class="wrap">
-  <div class="fgrid">
-    <div>
-      <a class="logo" href="index.html">{MARK}<span>Oxygen O2<small>MONITOR &amp; CONTROL</small></span></a>
-      <p style="margin-top:16px;max-width:340px">An IoT automation server designed and made in the UAE by {esc(CO['name'])}.</p>
-    </div>
-    <div><h4>Solutions</h4><ul>
-      <li><a href="solutions.html#exit-door">Exit-door monitoring</a></li>
-      <li><a href="solutions.html#smart-home">Smart home</a></li>
-      <li><a href="solutions.html#industrial">Industrial automation</a></li>
-      <li><a href="solutions.html#nexora-server">NEXORA Server</a></li>
-    </ul></div>
-    <div><h4>Leaders Line</h4><ul>
-      <li><a href="{SITES['ae']['url']}">llct.ae — company</a></li>
-      <li><a href="{SITES['nexora']['url']}">NEXORA — CCTV monitoring</a></li>
-      <li><a href="{SITES['ae']['url']}/cctv">SIRA approved CCTV</a></li>
-      <li><a href="{SITES['net']['url']}">llct.net</a></li>
-    </ul></div>
-    <div><h4>Contact</h4><ul>
-      <li><a href="https://wa.me/{WA}" data-wa>WhatsApp {esc(CT['mobile'])}</a></li>
-      <li><a href="{{{{TEL_LANDLINE}}}}">Tel {esc(CT['landline'])}</a></li>
-      <li><a href="mailto:{CT['email']}">{CT['email']}</a></li>
-      <li>{{{{ADDRESS}}}}</li>
-    </ul></div>
-  </div>
-  <div class="fbot"><span>© <span data-yr>2026</span> {esc(CO['name'])} · Oxygen O2 is designed and made in the UAE.</span><span>Serving the UAE &amp; Azerbaijan</span></div>
-</div></footer>
-<a class="wa-float" href="https://wa.me/{WA}" data-wa aria-label="Chat with us on WhatsApp">{I['wa']}</a>'''
-
-HEAD = '''<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css">'''
-
-BASE = SITES['o2iot']['url']
-PRODUCT = {"@type": "Product", "name": "Oxygen O2 IoT automation server", "brand": {"@type": "Brand", "name": "Oxygen O2"},
-           "manufacturer": {"@id": BASE + "/#org"}, "url": BASE + "/", "image": BASE + "/img/og-image.jpg",
-           "description": "Multi-purpose IoT automation server designed and made in the UAE: inputs, relays, local logic and event log, Telegram and camera integration — works locally without the cloud."}
-INTERESTS = ['Exit-door monitoring', 'Smart home', 'Industrial automation', 'NEXORA Server', 'Partner / reseller', 'Other']
-KW = 'IoT automation UAE, smart home Dubai, exit door monitoring, door alarm with camera snapshot, industrial automation Dubai, Telegram alerts IoT, local smart home no cloud, Oxygen O2, O2 IoT'
-
-llct.build_site('o2iot', HERE, [
-    dict(file='index.html', title='Oxygen O2 — IoT Automation Server | Smart Home, Exit-Door Monitoring & Industry | UAE',
-         desc='Oxygen O2 is a multi-purpose IoT automation server designed and made in the UAE. Exit-door monitoring with camera snapshots, smart home, industrial control and Telegram alerts — working locally, free from the cloud.',
-         kw=KW, ld=[PRODUCT]),
-    dict(file='solutions.html', title='O2 Solutions — Exit-Door Monitoring, Smart Home, Industrial Automation & NEXORA Server', crumb='Solutions',
-         desc='What one Oxygen O2 box can do: alert security when exit doors open (with a camera snapshot), run a smart home, control pumps and tanks, and power the rack-mount NEXORA Server.',
-         kw=KW, ld=[PRODUCT]),
-    dict(file='contact.html', title='Contact Oxygen O2 — Demo, Quote & Partners | Dubai', crumb='Contact',
-         desc='Book an Oxygen O2 demo, ask for a quote or become a partner. WhatsApp, phone, e-mail or the form — Leaders Line Trading LLC, Dubai.',
-         ld=[llct.local_ld(BASE, 'Oxygen O2 by Leaders Line Trading LLC', BASE + '/img/og-image.jpg')], interests=INTERESTS),
-    dict(file='404.html', title='Page not found — Oxygen O2', desc='This page could not be found.', robots='noindex'),
-], HEAD, header, FOOTER, theme='#ffffff', wa_text="Hello, I'm interested in Oxygen O2. Please share details.")
+css = OUT / 'assets' / 'o2' / 'style.css'
+css.write_text(css.read_text() + '\n/* version stamp (added by build.py) */\n.ver{opacity:.8;white-space:nowrap;font-variant-numeric:tabular-nums}\n')
+(OUT / '.htaccess').write_text('''# o2iot.ae — generated by sites/o2iot/build.py
+ErrorDocument 404 /404.html
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  <FilesMatch "\\.(css|js|webp|jpe?g|png|ico|svg|woff2|pdf)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml application/xml text/plain
+</IfModule>
+''')
+llct.write_version(OUT, 'o2iot')
+(HERE.parents[1] / 'pi' / 'o2iot-media.txt').write_text(
+    '# Photos and PDFs used by o2iot.ae — kept on the server, not in git. pi/fetch-o2-media.sh downloads any that are missing.\n'
+    + ''.join(m + '\n' for m in sorted(media)))
+pages = sorted(p.name for p in OUT.glob('*.html'))
+print(f'  o2iot: {len(pages)} pages, {len(media)} media files listed, version {llct.version_label()}')

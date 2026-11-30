@@ -106,6 +106,13 @@ if(!j.ok)throw new Error(j.error||'failed');m.textContent='Thank you — we will
 <?php return ob_get_clean();
 });
 
+// Version stamp at the bottom of every page, to check what is deployed (same version as the other LLCT sites)
+add_action('wp_footer', function () {
+    $f = defined('LLCT_VERSION_FILE') ? LLCT_VERSION_FILE : '/var/www/html/shared/api/VERSION';
+    $v = is_readable($f) ? trim((string)file_get_contents($f)) : '';
+    if ($v !== '') echo '<div class="llct-ver" style="text-align:center;font-size:12px;opacity:.6;padding:8px 0">v' . esc_html($v) . '</div>';
+});
+
 add_action('wp_head', function () {
     echo '<style>.llct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.llct-card{border:1px solid #e2e8f0;border-radius:10px;padding:16px}.llct-card h3{margin:.4em 0}.llct-tag{font-size:.75em;font-weight:600;color:#0b63ce;background:#e8f1fd;border-radius:20px;padding:2px 10px}.llct-mut{color:#64748b}.llct-form input,.llct-form textarea{width:100%;max-width:520px}</style>';
 });

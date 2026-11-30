@@ -11,6 +11,17 @@ DATA = json.loads((ROOT / 'core' / 'data' / 'company.json').read_text())
 CO, CT, PEOPLE, SITES, PRODUCTS = DATA['company'], DATA['contact'], DATA['people'], DATA['sites'], DATA['products']
 WA = CT['whatsapp']
 
+# ---------- version stamp (shown at the bottom of every page, to verify what is live) ----------
+from datetime import datetime as _dt
+try:
+    from zoneinfo import ZoneInfo as _Z; _NOW = _dt.now(_Z('Asia/Dubai'))
+except Exception:
+    _NOW = _dt.now()
+VERSION = (ROOT / 'core' / 'VERSION').read_text().strip()
+BUILT = _NOW.strftime('%d %b %Y %H:%M')
+def version_label(): return f'v{VERSION} · {BUILT}'
+def version_html(): return f'<span class="ver" title="Website version — build {BUILT} (Dubai time)">v{VERSION} · {BUILT}</span>'
+
 def esc(s): return _html.escape(str(s), quote=True)
 def tel_href(num):
     d = re.sub(r'[^+\d]', '', num)
@@ -74,7 +85,7 @@ def fill(body):
     body = icons(body)
     rep = {'WA': WA, 'MOBILE': CT['mobile'], 'LANDLINE': CT['landline'], 'EMAIL': CT['email'], 'HOURS': CO['hours'],
            'SINCE': str(CO['since']), 'COMPANY': CO['name'], 'ADDRESS': f"{CO['address']['street']}, {CO['address']['city']}, UAE",
-           'TEL_MOBILE': tel_href(CT['mobile']), 'TEL_LANDLINE': tel_href(CT['landline'])}
+           'VERSION': version_label(), 'TEL_MOBILE': tel_href(CT['mobile']), 'TEL_LANDLINE': tel_href(CT['landline'])}
     for p in PEOPLE:
         rep[f"{p['id'].upper()}_NAME"], rep[f"{p['id'].upper()}_PHONE"], rep[f"{p['id'].upper()}_EMAIL"], rep[f"{p['id'].upper()}_TEL"] = p['name'], p['phone'], p['email'], tel_href(p['phone'])
     for s, v in SITES.items(): rep[f"URL_{s.upper()}"] = v['url']
@@ -269,6 +280,11 @@ def build_site(key, here, pages, head_extra, header_fn, footer_html, theme='#fff
     (OUT / 'js').mkdir(exist_ok=True)
     shutil.copy2(ROOT / 'core' / 'js' / 'llct.js', OUT / 'js' / 'llct.js')
     site_js_config(OUT / 'js' / 'llct.js')
+    write_version(OUT, key)
     sitemap(OUT, BASE, [''] + names)
     htaccess(OUT, S['domain'])
     copy_shared_assets(OUT)
+
+def write_version(out, key):
+    """/version.json on every site — quick check of what is deployed (deploy.sh adds the git commit)."""
+    (out / 'version.json').write_text(json.dumps({"site": key, "version": VERSION, "built": BUILT, "tz": "Asia/Dubai"}) + "\n")

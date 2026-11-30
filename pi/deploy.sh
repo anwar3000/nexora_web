@@ -33,12 +33,17 @@ if [[ "${LLCT_BUILD:-0}" == "1" ]] && command -v python3 >/dev/null; then python
 RSYNC="rsync -a --delete --chmod=D755,F644"
 for site in nexora ae o2iot; do
   mkdir -p "$WEB/$site"
-  $RSYNC --exclude '.well-known/' "sites/$site/public/" "$WEB/$site/"
+  # o2iot photos/PDFs live only on the server (assets/images, assets/files) — never delete them
+  $RSYNC --exclude '.well-known/' --exclude '/assets/images/' --exclude '/assets/files/' "sites/$site/public/" "$WEB/$site/"
   log "  $site → $WEB/$site"
 done
 
+# fetch any o2iot photos/PDFs that are missing (quick no-op once they are all there)
+LLCT_REPO="$REPO" LLCT_WEB="$WEB" bash pi/fetch-o2-media.sh >>"$LOG" 2>&1 || true
+
 mkdir -p "$WEB/shared"
 $RSYNC core/api/  "$WEB/shared/api/"
+install -m 644 core/VERSION "$WEB/shared/api/VERSION"
 $RSYNC core/data/ "$WEB/shared/data/"
 log "  shared api + data → $WEB/shared"
 
@@ -49,6 +54,14 @@ if [[ -d "$WEB/net/wp-content" ]]; then
   chown -R www-data:www-data "$WEB/net/wp-content/mu-plugins"
   log "  WordPress mu-plugin → $WEB/net/wp-content/mu-plugins"
 fi
+
+# stamp the deployed commit into each site's /version.json (check: https://<site>/version.json)
+stamp="\"commit\": \"${new:0:7}\", \"deployed\": \"$(date '+%F %T %Z')\""
+for site in nexora ae o2iot; do
+  [[ -f "$WEB/$site/version.json" ]] && sed -i "s/}\s*$/, $stamp}/" "$WEB/$site/version.json"
+done
+echo "{\"version\": \"$(tr -d '\n' < core/VERSION)\", $stamp}" > "$WEB/shared/api/deployed.json"
+log "  version $(tr -d '\n' < core/VERSION) · commit ${new:0:7}"
 
 chown -R root:www-data "$WEB/nexora" "$WEB/ae" "$WEB/o2iot" "$WEB/shared"
 log "done"

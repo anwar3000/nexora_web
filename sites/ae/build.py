@@ -45,7 +45,7 @@ FOOTER = f'''<footer><div class="wrap">
       <li>{{{{HOURS}}}}</li>
     </ul></div>
   </div>
-  <div class="fbot"><span>© <span data-yr>2026</span> {esc(CO['name'])}. All rights reserved.</span><span>SIRA approved since 2013 · Abu Dhabi Police (MOI) ADMCC approved</span></div>
+  <div class="fbot"><span>© <span data-yr>2026</span> {esc(CO['name'])}. All rights reserved. · {llct.version_html()}</span><span>SIRA approved since 2013 · Abu Dhabi Police (MOI) ADMCC approved</span></div>
 </div></footer>
 <a class="wa-float" href="https://wa.me/{WA}" data-wa aria-label="Chat with us on WhatsApp">{I['wa']}</a>'''
 

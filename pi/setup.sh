@@ -43,8 +43,10 @@ apache2ctl configtest
 systemctl reload apache2 || systemctl restart apache2
 
 echo "== 5. First deploy + auto-deploy every 5 minutes"
-chmod +x $REPO/pi/deploy.sh
+chmod +x $REPO/pi/deploy.sh $REPO/pi/fetch-o2-media.sh
 $REPO/pi/deploy.sh --force
+echo "   o2iot.ae photos/PDFs (from the current o2iot.ae server — do this BEFORE moving o2iot.ae to the Pi):"
+LLCT_REPO=$REPO bash $REPO/pi/fetch-o2-media.sh
 echo "*/5 * * * * root $REPO/pi/deploy.sh --auto >/dev/null 2>&1" > /etc/cron.d/llct-deploy
 cat > /etc/logrotate.d/llct-deploy <<'EOF'
 /var/log/llct-deploy.log { monthly rotate 6 compress missingok notifempty }

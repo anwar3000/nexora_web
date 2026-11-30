@@ -29,6 +29,12 @@ If the repo is **private**, clone with a read-only deploy key instead
 `setup.sh` installs Apache + PHP + SQLite (+ MariaDB for WordPress), the four virtual hosts, the
 shared `/api`, the first deploy, a cron job that deploys new commits every 5 minutes, and `cloudflared`.
 
+### o2iot.ae photos and PDFs
+They are not in git (≈24 MB). `setup.sh` downloads them from the **current** o2iot.ae server
+(list: `pi/o2iot-media.txt`), so run setup **before** switching o2iot.ae to the Pi in Cloudflare.
+Missed it? `sudo O2_MEDIA_SRC=http://OLD-SERVER-IP O2_MEDIA_HOST=o2iot.ae /opt/llct-sites/pi/fetch-o2-media.sh`,
+or copy the old `assets/images` and `assets/files` folders to `/var/www/html/o2iot/assets/`. Deploys never delete them.
+
 ## 2. Secrets — `/etc/llct/config.php`
 
 ```bash
@@ -83,6 +89,7 @@ Then run `sudo /opt/llct-sites/pi/deploy.sh --force` once — it installs the **
 | Deploy log | `tail -f /var/log/llct-deploy.log` |
 | Read enquiries (all sites) | `https://llct.ae/api/admin/` (works on every domain) |
 | Health check | `https://llct.ae/api/health` |
+| Which version is live | bottom of any page, or `https://<site>/version.json` |
 | Shared data (JSON) | `https://llct.ae/api/company` · `?section=products&site=o2iot` |
 | Back up enquiries | `sudo sqlite3 /var/lib/llct/llct.db ".backup /home/pi/llct-$(date +%F).db"` |
 

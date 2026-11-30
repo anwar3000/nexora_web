@@ -4,7 +4,7 @@
 |---|---|---|---|
 | **nexoracctv.com** — NEXORA | `sites/nexora` | `/var/www/html/nexora` | static HTML (dark) |
 | **llct.ae** — Leaders Line corporate | `sites/ae` | `/var/www/html/ae` | static HTML (white) |
-| **o2iot.ae** — Oxygen O2 | `sites/o2iot` | `/var/www/html/o2iot` | static HTML (white/teal) |
+| **o2iot.ae** — Oxygen O2 | `sites/o2iot` | `/var/www/html/o2iot` | static HTML — your O2 design (dark teal + gold), pages edited by hand in `sites/o2iot/src/site/` |
 | **llct.net** | `sites/net` (notes only) | `/var/www/html/net` | WordPress (copied by hand) |
 
 Cloudflare handles the domains, DNS and HTTPS and reaches the Pi through a **Cloudflare Tunnel**.
@@ -26,22 +26,30 @@ core/api/                ← shared PHP on the Pi, mapped to /api on every domai
    admin/                /api/admin/        — ONE inbox for enquiries from all four sites (password, CSV export,
                                               status/notes, every delete asks for confirmation)
 core/lib/llct.py         shared build library (icons, SEO, product cards, contact form, sitemap, .htaccess)
-core/js/llct.js          shared front-end script for llct.ae + o2iot.ae
+core/js/llct.js          shared front-end script for llct.ae
+                         (o2iot.ae keeps its own assets/o2/main.js; its forms also save to the shared inbox)
 core/assets/             shared images (LLCT logo) → copied to /img/shared/ on every site
 ```
 
 Change a phone number once in `company.json` → `python3 build.py` → push, and all four sites update.
 
+## Version number
+Every page shows **v1.x.y · date time** at the bottom (next to ©), and each site has `/version.json`
+(the Pi adds the deployed git commit). `python3 build.py` bumps the version each run (`--no-bump` to keep it).
+After a push, open any site and check the number — or `https://<site>/version.json`, `/api/health`.
+llct.net (WordPress) shows the same version at the bottom of every page.
+
 ## Editing
 
 ```
-sites/<site>/src/pages/<page>.body.html   page content (edit these, not public/*.html)
+sites/<site>/src/pages/<page>.body.html   page content for nexora + llct.ae (edit these, not public/*.html)
+sites/o2iot/src/site/*.html               o2iot.ae pages — edit directly (design: src/site/assets/o2/style.css)
 sites/<site>/build.py                     page list, titles, descriptions, header/footer
 sites/<site>/public/css/style.css         the site's own design
 python3 build.py                          rebuild all static sites  (or: python3 build.py ae)
 ```
 
-Placeholders usable in any page body: `{{i:icon}}`, `{{WA}}`, `{{MOBILE}}`, `{{LANDLINE}}`, `{{EMAIL}}`,
+Placeholders usable in any nexora / llct.ae page body: `{{i:icon}}`, `{{WA}}`, `{{MOBILE}}`, `{{LANDLINE}}`, `{{EMAIL}}`,
 `{{HOURS}}`, `{{ADDRESS}}`, `{{SINCE}}`, `{{URL_NEXORA}}` / `{{URL_AE}}` / `{{URL_O2IOT}}` / `{{URL_NET}}`,
 `{{SHAFI_PHONE}}`, `{{ANWAR_EMAIL}}` …, and on llct.ae / o2iot.ae also `{{products:category=CCTV}}`,
 `{{products:site=o2iot}}`, `{{products:id=o2,nexora}}`, `{{form}}`, `{{people}}`.

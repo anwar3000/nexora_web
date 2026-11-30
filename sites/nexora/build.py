@@ -58,7 +58,7 @@ FOOTER = f'''<footer><div class="wrap">
       <li><span style="color:var(--mut);font-size:.94rem">{' · '.join(['UAE' if m.startswith('United Arab') else m for m in CO['markets']])}</span></li>
     </ul></div>
   </div>
-  <div class="fbot"><span>© <span data-yr>2026</span> Leaders Line Trading LLC · NEXORA is a product of LLCT, Dubai.</span><span>SIRA approved since 2013 · Abu Dhabi Police (MOI) ADMCC approved</span></div>
+  <div class="fbot"><span>© <span data-yr>2026</span> Leaders Line Trading LLC · NEXORA is a product of LLCT, Dubai. · {llct.version_html()}</span><span>SIRA approved since 2013 · Abu Dhabi Police (MOI) ADMCC approved</span></div>
 </div></footer>
 <a class="wa-float" href="https://wa.me/{WA}" data-wa aria-label="Chat with us on WhatsApp">{I['wa']}</a>
 <script src="js/site.js" defer></script>'''
@@ -144,6 +144,7 @@ page('products.html', 'products.html', 'Products & Services — SIRA & Abu Dhabi
      (SRC / 'products.body.html').read_text(), [], 'SIRA approved CCTV company Dubai, ADMCC approved CCTV Abu Dhabi, CCTV installation UAE, CCTV AMC Dubai, O2 IoT, exit door monitoring, industrial automation UAE, Petromate fuel station monitoring')
 page('404.html', '', 'Page not found — NEXORA', 'This page could not be found.', (SRC / '404.body.html').read_text(), robots='noindex')
 
+llct.write_version(OUT, 'nexora')
 llct.sitemap(OUT, BASE, ['', 'features', 'site-audit', 'products', 'contact'])
 llct.htaccess(OUT, 'nexoracctv.com')
 llct.copy_shared_assets(OUT)
