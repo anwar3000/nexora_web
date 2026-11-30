@@ -11,7 +11,11 @@ Cloudflare handles the domains, DNS and HTTPS and reaches the Pi through a **Clo
 Updates are deployed by **uploading zips** in the **Dev console** — `http://192.168.10.250/dev`, office network only
 (`python3 build.py --zip` → upload → review → deploy, automatic backup, one-click roll-back). It also shows the Pi's
 health live: CPU, temperature, RAM, load, disks, network, services, top processes, site versions. GitHub is the source archive.
-Server setup: **[pi/README.md](pi/README.md)**.
+**Install on a Raspberry Pi (one command):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/anwar3000/nexora_web/main/pi/install.sh | sudo bash
+```
+Details: **[pi/README.md](pi/README.md)**.
 
 ## How the sites share information
 

@@ -14,20 +14,25 @@ Visitor ──https──▶ Cloudflare (DNS, SSL, www→apex, cache) ──Clou
 
 No port forwarding and no public IP are needed — the tunnel connects out from the Pi.
 
-## 1. One-time setup on the Pi
+## 1. Install on a Pi — one command
+
+On the Pi (new or existing; SSH in, e.g. `ssh pi@192.168.10.250`):
 
 ```bash
-sudo apt-get install -y git
-sudo git clone https://github.com/anwar3000/nexora_web /opt/llct-sites
-sudo bash /opt/llct-sites/pi/setup.sh
+curl -fsSL https://raw.githubusercontent.com/anwar3000/nexora_web/main/pi/install.sh | sudo bash
 ```
 
-If the repo is **private**, clone with a read-only deploy key instead
-(`ssh-keygen -t ed25519 -f /root/.ssh/llct_deploy` → GitHub › repo › Settings › Deploy keys) and use
-`git@github.com:anwar3000/nexora_web.git`.
+It downloads the code to `/opt/llct-sites`, installs Apache + PHP + MariaDB + Cloudflare Tunnel, sets up the
+4 sites on ports 4041–4044, the shared API + inbox and the Dev console, then asks for:
+- the office network (detected automatically, e.g. `192.168.10.0/24`)
+- the inbox password, an optional Dev console password, the SMTP e-mail account (optional)
+- the Cloudflare Tunnel token (optional — Zero Trust › Networks › Tunnels › Create tunnel › copy the token)
 
-`setup.sh` installs Apache + PHP + SQLite (+ MariaDB for WordPress), the four virtual hosts, the
-shared `/api`, the first deploy, a cron job that deploys new commits every 5 minutes, and `cloudflared`.
+and finishes with a test of every site, the API, the Dev console and the services, plus the Cloudflare table to fill in.
+**Run it again any time** — it updates the code and keeps your settings (Enter = keep). Log: `/var/log/llct-install.log`.
+
+Unattended install: `sudo LLCT_YES=1 LLCT_INBOX_PASS='…' LLCT_TUNNEL_TOKEN='…' bash /opt/llct-sites/pi/install.sh`
+(more variables at the top of `pi/install.sh`). `pi/setup.sh` is the lower-level part it calls.
 
 ### o2iot.ae photos and PDFs
 They are not in git (≈24 MB). `setup.sh` downloads them from the **current** o2iot.ae server
@@ -35,7 +40,9 @@ They are not in git (≈24 MB). `setup.sh` downloads them from the **current** o
 Missed it? `sudo O2_MEDIA_SRC=http://OLD-SERVER-IP O2_MEDIA_HOST=o2iot.ae /opt/llct-sites/pi/fetch-o2-media.sh`,
 or copy the old `assets/images` and `assets/files` folders to `/var/www/html/o2iot/assets/`. Deploys never delete them.
 
-## 2. Secrets — `/etc/llct/config.php`
+## 2. Settings — `/etc/llct/config.php`
+
+Written by the installer (re-run it to change a password). By hand, if you prefer:
 
 ```bash
 php -r 'echo password_hash("choose-a-password", PASSWORD_DEFAULT), "\n";'   # for the inbox (and optionally the Dev console)
