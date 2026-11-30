@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>NEXORA — CCTV &amp; Network Monitoring | Brochure</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:root{--ink:#0b1636;--tx:#334366;--mut:#64748b;--line:#e3e8f2;--soft:#f4f7fc;--blue:#2563eb;--cyan:#0891b2;--grn:#059669;--red:#e11d48;--amb:#d97706}
+body{font-family:Inter,'DejaVu Sans',sans-serif;color:var(--tx);background:#fff;font-size:10pt;line-height:1.5}
+.pg{width:210mm;height:297mm;position:relative;overflow:hidden;padding:15mm 15mm 18mm;background:#fff;page-break-after:always}
+.pg:last-child{page-break-after:auto}
+h1,h2,h3{font-family:'Inter Display',Inter,sans-serif;color:var(--ink);letter-spacing:-.025em;line-height:1.08}
+h1{font-size:40pt;font-weight:800}
+h2{font-size:21pt;font-weight:800;margin-bottom:3mm}
+h3{font-size:11pt;font-weight:700;margin-bottom:1mm;letter-spacing:-.01em}
+.b{color:var(--blue)}
+.eb{display:inline-flex;align-items:center;gap:2mm;font-size:7.5pt;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);margin-bottom:2.5mm}
+.eb:before{content:"";width:6mm;height:.6mm;background:linear-gradient(90deg,#06b6d4,#2563eb);border-radius:1mm}
+.lead{font-size:11.5pt;color:var(--tx);max-width:165mm}
+.small{font-size:8.5pt;color:var(--mut)}
+svg.i{width:5.5mm;height:5.5mm;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic{width:10mm;height:10mm;border-radius:3mm;display:grid;place-items:center;background:#eaf1ff;color:var(--blue);flex:none}
+.ic.g{background:#e6f7f0;color:var(--grn)}.ic.r{background:#ffe9ee;color:var(--red)}.ic.c{background:#e3f6fa;color:var(--cyan)}.ic.a{background:#fdf2e2;color:var(--amb)}
+.top{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:3mm;font-weight:800;font-size:16pt;letter-spacing:.06em;color:var(--ink)}
+.brand img{width:12mm}
+.brand small{display:block;font-size:6.3pt;letter-spacing:.22em;color:var(--mut);font-weight:600}
+.llct{display:flex;align-items:center;gap:2.5mm;font-size:7.5pt;color:var(--mut);text-align:right;line-height:1.35}
+.llct img{width:12mm}.llct b{color:var(--ink)}
+.band{position:absolute;left:0;right:0;top:0;height:150mm;background:linear-gradient(180deg,#eef4ff 0%,#f7fbff 70%,#fff 100%)}
+.band:after{content:"";position:absolute;inset:0;background-image:linear-gradient(#dfe8f8 1px,transparent 1px),linear-gradient(90deg,#dfe8f8 1px,transparent 1px);background-size:9mm 9mm;opacity:.55;-webkit-mask-image:linear-gradient(180deg,#000 40%,transparent)}
+.pg>*{position:relative}
+.pg>.band{position:absolute}
+.shot{border-radius:4mm;background:#0b1636;padding:2mm;box-shadow:0 6mm 16mm -6mm rgba(11,22,54,.45)}
+.shot .bar{display:flex;gap:1.2mm;padding:.5mm 1mm 1.8mm}.shot .bar i{width:1.8mm;height:1.8mm;border-radius:50%;background:#334366}
+.shot img{width:100%;display:block;border-radius:2.5mm}
+.cap{font-size:8pt;color:var(--mut);margin-top:2mm}
+.grid{display:grid;gap:4mm}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{border:1px solid var(--line);border-radius:4mm;padding:4.5mm;background:#fff}
+.card p{font-size:8.8pt;color:var(--tx)}
+.card .ic{margin-bottom:2.5mm}
+.soft{background:var(--soft);border-color:transparent}
+.kpi{border-radius:4mm;padding:4.5mm;background:#fff;border:1px solid var(--line);box-shadow:0 3mm 8mm -5mm rgba(37,99,235,.35)}
+.kpi b{display:block;font-family:'Inter Display';font-size:14pt;white-space:nowrap;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.1;margin:2mm 0 1mm}
+.kpi span{font-size:8.3pt;color:var(--tx)}
+.foot{position:absolute;left:15mm;right:15mm;bottom:8mm;display:flex;justify-content:space-between;font-size:7.5pt;color:var(--mut);border-top:1px solid var(--line);padding-top:2.5mm}
+.foot b{color:var(--ink)}
+.flow{display:grid;grid-template-columns:1fr 17mm 1fr 17mm 1fr;align-items:stretch}
+.flow .card{display:flex;flex-direction:column}
+.flow ul{list-style:none;margin-top:1.5mm}
+.flow li{font-size:8.6pt;padding-left:3.5mm;position:relative}
+.flow li:before{content:"";position:absolute;left:0;top:2.1mm;width:1.4mm;height:1.4mm;border-radius:50%;background:var(--cyan)}
+.arr{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:6.8pt;font-weight:700;color:var(--blue);text-align:center;line-height:1.2;gap:1mm}
+ul.ck{list-style:none;display:grid;gap:1.6mm}
+ul.ck li{padding-left:6mm;position:relative;font-size:9.2pt}
+ul.ck li:before{content:"";position:absolute;left:0;top:1.3mm;width:3.6mm;height:3.6mm;border-radius:50%;background:#e6f7f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/2.4mm no-repeat}
+ul.x li:before{background:#ffe9ee url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e11d48' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center/2.2mm no-repeat}
+.chips{display:flex;flex-wrap:wrap;gap:1.8mm}
+.chip{border:1px solid var(--line);background:#fff;border-radius:2.5mm;padding:1.4mm 3mm;font-size:8.3pt;font-weight:600;color:var(--ink)}
+.phone{border-radius:6mm;background:#0b1636;padding:2mm;box-shadow:0 6mm 14mm -6mm rgba(11,22,54,.45)}
+.phone img{width:100%;border-radius:4.5mm;display:block}
+.buy{border-radius:5mm;padding:6mm;border:1.5px solid var(--line)}
+.buy.hl{border-color:var(--blue);background:linear-gradient(180deg,#f2f7ff,#fff)}
+.buy .t{font-size:7pt;font-weight:800;letter-spacing:.16em;color:var(--blue);text-transform:uppercase}
+.buy h3{font-size:14pt;margin:1mm 0 2.5mm}
+.contact{border-radius:5mm;background:#0b1636;color:#c9d5ee;padding:5.5mm 7mm;display:grid;grid-template-columns:1.1fr 1fr;gap:7mm}
+.contact h3{color:#fff}
+.contact .r{display:flex;gap:3mm;font-size:9.6pt;margin-bottom:1.5mm}
+.contact .r span{width:20mm;flex:none;font-size:7pt;letter-spacing:.12em;text-transform:uppercase;color:#7c8db3;padding-top:.9mm}
+.contact b{color:#fff}
+.person{display:flex;gap:3mm;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:3.5mm;padding:2.6mm 3mm;margin-bottom:2.5mm}
+.person .av{width:11mm;height:11mm;border-radius:50%;background:linear-gradient(135deg,#06b6d4,#2563eb);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13pt}
+.wa{display:inline-flex;align-items:center;gap:2mm;background:#25d366;color:#05301a;font-weight:800;border-radius:3mm;padding:2.8mm 4.5mm;font-size:10pt}
+.prod{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.prod .card{padding:3.5mm 4mm}
+.prod h3{font-size:9.8pt}
+.prod p{font-size:8.2pt}
+.tag{display:inline-block;font-size:6.2pt;font-weight:800;letter-spacing:.14em;color:var(--grn);background:#e6f7f0;border-radius:1.5mm;padding:.8mm 2mm;margin-bottom:1.6mm}
+.pill{display:inline-flex;align-items:center;gap:1.5mm;font-size:8pt;font-weight:700;color:var(--grn);background:#e6f7f0;border-radius:10mm;padding:1.2mm 3mm}
+.pill:before{content:"";width:1.8mm;height:1.8mm;border-radius:50%;background:var(--grn)}
+/* product family */
+.fam{border:1px solid var(--line);border-radius:4.5mm;padding:5mm;display:grid;grid-template-columns:13mm 1fr;gap:4mm;background:#fff}
+.fam .ic{width:13mm;height:13mm;border-radius:3.5mm}.fam .ic svg{width:7mm;height:7mm}
+.fam h3{font-size:12.5pt;margin-bottom:.5mm}
+.fam h3 span{font-weight:500;color:var(--mut);font-size:9pt;letter-spacing:0}
+.fam .for{font-size:7.2pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:1.5mm}
+.fam p{font-size:8.8pt}
+.fam ul{list-style:none;display:flex;flex-wrap:wrap;gap:1.4mm;margin-top:2mm}
+.fam li{font-size:7.6pt;font-weight:600;color:var(--ink);background:var(--soft);border-radius:1.6mm;padding:.8mm 2.2mm}
+/* rack appliance illustration */
+.rack{border-radius:3mm;background:linear-gradient(180deg,#2a3550,#141c2f);padding:2.2mm 4mm;display:flex;align-items:center;gap:4mm;box-shadow:0 7mm 16mm -6mm rgba(11,22,54,.55),inset 0 .4mm 0 rgba(255,255,255,.15);position:relative}
+.rack .ear{width:5mm;height:12mm;border-radius:1mm;background:#1b2338;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:1.5mm 0}
+.rack .ear i{width:2mm;height:2mm;border-radius:50%;background:#0b1020;box-shadow:inset 0 .3mm .4mm rgba(255,255,255,.2)}
+.rack .face{flex:1;height:12mm;border-radius:1.5mm;background:repeating-linear-gradient(90deg,#1a2236 0 1.2mm,#141b2c 1.2mm 2.4mm);display:flex;align-items:center;padding:0 4mm;gap:4mm}
+.rack .logo{display:flex;align-items:center;gap:1.8mm;color:#e8eefc;font-weight:800;letter-spacing:.14em;font-size:8.5pt;background:#0f1628;padding:1.6mm 3mm;border-radius:1.2mm}
+.rack .logo img{width:5mm}
+.rack .leds{display:flex;gap:1.6mm}
+.rack .leds i{width:1.6mm;height:1.6mm;border-radius:50%;background:#22c55e;box-shadow:0 0 1.5mm #22c55e}
+.rack .leds i:nth-child(2){background:#38bdf8;box-shadow:0 0 1.5mm #38bdf8}
+.rack .leds i:nth-child(4){background:#475569;box-shadow:none}
+.rack .ports{margin-left:auto;display:flex;gap:1.2mm}
+.rack .ports i{width:3.6mm;height:3mm;border-radius:.5mm;background:#0b1020;border:.3mm solid #3b4663}
+.rack .o2{font-size:6pt;color:#d4af37;font-weight:800;letter-spacing:.14em}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M16.5 7.5 21 5v11l-4.5-2.5"/><rect x="2" y="6" width="14.5" height="10" rx="2"/><path d="M6 20h6M9 16v4"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+<symbol id="pow" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></symbol>
+<symbol id="cable" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/><path d="m2 2 20 20"/></symbol>
+<symbol id="hdd" viewBox="0 0 24 24"><path d="M22 12H2M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/><path d="M6 16h.01M10 16h.01"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="radar" viewBox="0 0 24 24"><path d="M19.1 4.9A10 10 0 1 0 22 12"/><path d="M16.2 7.8A6 6 0 1 0 18 12"/><circle cx="12" cy="12" r="2"/><path d="m13.4 10.6 5.7-5.7"/></symbol>
+<symbol id="nvr" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h.01M10 12h.01M15 10v4M18 10v4"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+<symbol id="rep" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
+<symbol id="audit" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+<symbol id="server" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01M10 7h4M10 17h4"/></symbol>
+<symbol id="node" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6M9 10h6M12 17h.01"/></symbol>
+</defs></svg>
+
+<!-- ============ 1 COVER ============ -->
+<section class="pg">
+  <div class="band"></div>
+  <div class="top">
+    <div class="brand"><img src="../../img/mark.png" alt=""><div>NEXORA<small>CCTV &amp; NETWORK MONITORING</small></div></div>
+    <div class="llct"><div>A product of<br><b>Leaders Line Trading LLC</b><br>Dubai · UAE</div><img src="../../img/llct-logo.png" alt=""></div>
+  </div>
+  <div style="margin-top:14mm">
+    <span class="pill">Live monitoring for every camera, every site</span>
+    <h1 style="margin:5mm 0 5mm">Know the moment<br>a camera <span class="b">goes dark.</span></h1>
+    <p class="lead">NEXORA watches every camera, recorder, switch and router at all your sites — and alerts your team the moment something stops working, long before anyone needs the footage.</p>
+  </div>
+  <div class="shot" style="margin-top:9mm"><div class="bar"><i></i><i></i><i></i></div><img src="../../img/nvr-health.jpg" alt=""></div>
+  <div class="grid g4" style="margin-top:8mm">
+    <div class="kpi"><div class="ic"><svg class="i"><use href="#zap"/></svg></div><b>0.2 s</b><span>maximum node-to-server time over NEXLINK™</span></div>
+    <div class="kpi"><div class="ic g"><svg class="i"><use href="#lock"/></svg></div><b>On-premises</b><span>your data stays with you — no cloud dependency</span></div>
+    <div class="kpi"><div class="ic c"><svg class="i"><use href="#cam"/></svg></div><b>Any IP CCTV</b><span>works with almost every IP CCTV infrastructure</span></div>
+    <div class="kpi"><div class="ic a"><svg class="i"><use href="#key"/></svg></div><b>SaaS or buy</b><span>subscription or outright purchase</span></div>
+  </div>
+  <div class="foot"><span><b>nexoracctv.com</b></span><span>WhatsApp <b>+971 50 803 1282</b> · <b>info@llct.net</b></span></div>
+</section>
+
+<!-- ============ 2 PROBLEM + HOW ============ -->
+<section class="pg">
+  <span class="eb">The problem</span>
+  <h2>CCTV rarely fails loudly.</h2>
+  <p class="lead" style="margin-bottom:5mm">A camera or recorder simply goes quiet — and nobody notices until the footage is needed after an incident. A camera that stopped recording is worse than no camera: it gives a false sense of security.</p>
+  <div class="grid g4">
+    <div class="card soft"><div class="ic r"><svg class="i"><use href="#pow"/></svg></div><h3>Power &amp; PoE</h3><p>A tripped breaker or overloaded PoE switch takes cameras down.</p></div>
+    <div class="card soft"><div class="ic r"><svg class="i"><use href="#cable"/></svg></div><h3>Cable &amp; network</h3><p>A damaged cable or changed IP silently cuts a device off.</p></div>
+    <div class="card soft"><div class="ic r"><svg class="i"><use href="#hdd"/></svg></div><h3>Recorder &amp; disk</h3><p>A hung NVR or failed disk stops every camera recording.</p></div>
+    <div class="card soft"><div class="ic r"><svg class="i"><use href="#clock"/></svg></div><h3>Found too late</h3><p>Failures show up at the next visit — or after an incident.</p></div>
+  </div>
+
+  <div style="margin-top:10mm"><span class="eb">How NEXORA works</span><h2>Three simple parts. <span class="b">One live view.</span></h2></div>
+  <div class="flow" style="margin-top:3mm">
+    <div class="card"><div class="ic c"><svg class="i"><use href="#cam"/></svg></div><h3>Your CCTV</h3><ul><li>IP cameras</li><li>NVR / DVR recorders</li><li>PoE switches, routers</li><li>Access control &amp; IoT</li></ul></div>
+    <div class="arr"><svg class="i" style="width:8mm;height:8mm"><use href="#arrow"/></svg>checks<br>24/7</div>
+    <div class="card"><div class="ic"><svg class="i"><use href="#node"/></svg></div><h3>NEXORA Agent</h3><ul><li>On a PC, Mac or Android</li><li>Finds devices itself</li><li>Confirms every failure</li><li>Keeps working offline</li></ul></div>
+    <div class="arr"><svg class="i" style="width:8mm;height:8mm"><use href="#arrow"/></svg>NEXLINK™<br>&lt; 0.2 s</div>
+    <div class="card" style="border-color:#bcd0fb;background:#f5f8ff"><div class="ic"><svg class="i"><use href="#grid"/></svg></div><h3>NEXORA Master</h3><ul><li>All sites in one browser</li><li>Telegram &amp; e-mail alerts</li><li>Reports &amp; history</li><li>On your own premises</li></ul></div>
+  </div>
+  <div class="grid g2" style="margin-top:5mm">
+    <div class="card" style="border-left:1.2mm solid var(--blue)"><h3>NEXLINK™ — our own protocol</h3><p>Proprietary, secure and authenticated communication between every site node and the server. Ultra-fast: a maximum of 0.2 seconds per message, built to resist eavesdropping and hacking.</p></div>
+    <div class="card" style="border-left:1.2mm solid var(--grn)"><h3>No cloud. Your data, your building.</h3><p>NEXORA Master runs on a server inside your premises. Camera details, alerts and reports never leave your organisation — and nothing stops if an outside cloud service does.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:8mm">
+    <div><h3 style="color:var(--red);margin-bottom:2.5mm">Without NEXORA</h3><ul class="ck x"><li>Failures found during checks or after an incident</li><li>Each site checked one by one</li><li>No record of when, or for how long</li><li>Wasted visits to find the faulty device</li></ul></div>
+    <div><h3 style="color:var(--grn);margin-bottom:2.5mm">With NEXORA</h3><ul class="ck"><li>Alert on Telegram, e-mail and screen</li><li>Every site on one live screen</li><li>Full outage history with exact times</li><li>Technician knows the site, device and channel</li></ul></div>
+  </div>
+  <div class="foot"><span>NEXORA · CCTV &amp; network monitoring</span><span>2</span></div>
+</section>
+
+<!-- ============ 3 PRODUCT FAMILY ============ -->
+<section class="pg">
+  <span class="eb">The NEXORA family</span>
+  <h2>One platform. <span class="b">The right product for each job.</span></h2>
+  <p class="lead" style="margin-bottom:6mm">Use them together for complete monitoring, or start with the one you need today.</p>
+  <div class="grid" style="gap:4mm">
+    <div class="fam"><div class="ic"><svg class="i"><use href="#node"/></svg></div><div><div class="for">For every site · Windows · macOS · Android</div><h3>NEXORA Agent <span>— the eyes on site</span></h3><p>A small monitoring node at each location. Finds every camera, recorder and network device, checks them around the clock and reports to NEXORA Master in under 0.2 s. Keeps logging even when the internet is down.</p><ul><li>Auto-discovery</li><li>NVR &amp; disk health</li><li>Snapshot check</li><li>Offline buffer</li><li>Runs as a service</li></ul></div></div>
+    <div class="fam" style="border-color:#bcd0fb;background:#f8faff"><div class="ic"><svg class="i"><use href="#grid"/></svg></div><div><div class="for">For control rooms &amp; managers · any browser</div><h3>NEXORA Master <span>— one screen for every site</span></h3><p>The central dashboard. Live status of all sites, instant alerts, reports, users and roles, licences and remote deployment of agents — on your own server or the NEXORA Server appliance.</p><ul><li>Live overview</li><li>Wall screen</li><li>Telegram &amp; e-mail</li><li>PDF · Excel · CSV</li><li>Users &amp; roles</li><li>BMS integration</li></ul></div></div>
+    <div class="fam"><div class="ic g"><svg class="i"><use href="#audit"/></svg></div><div><div class="for">For technicians · surveys, handovers, AMC</div><h3>NEXORA Audit <span>— the CCTV audit in minutes</span></h3><p>Walk in, connect, tap Audit. Logs in to every recorder, reads disks and channels, takes camera snapshots and produces a professional PDF report to e-mail or upload to NEXORA Master.</p><ul><li>Hikvision · Dahua · Hanwha · Uniview</li><li>PoE camera count</li><li>PDF report</li><li>Saved sites</li></ul></div></div>
+    <div class="fam"><div class="ic c"><svg class="i"><use href="#radar"/></svg></div><div><div class="for">For IT &amp; installers · laptop or phone</div><h3>NEXORA Scan <span>— know every device on the network</span></h3><p>Scans a network and sorts what it finds: NVR, DVR, IP camera, PC, server, router, switch, access point, printer, smart-home and IoT. Open ports, web pages, MAC and host name for every device.</p><ul><li>Auto-classify</li><li>"More info" deep probe</li><li>Filter &amp; count</li><li>Save &amp; export</li></ul></div></div>
+    <div class="fam" style="border-color:#f1d9a6;background:#fffaf0"><div class="ic a"><svg class="i"><use href="#server"/></svg></div><div><div class="for">Dedicated hardware · rack-mountable</div><h3>NEXORA Server <span>— powered by Oxygen O2</span></h3><p>A ready-to-run appliance built on our own Oxygen O2 IoT platform, made in the UAE. NEXORA Master comes pre-installed — mount it in your rack, connect it and your data stays inside your building.</p><ul><li>19" rack-mount</li><li>Master pre-installed</li><li>Low power, always on</li><li>No cloud needed</li></ul><div class="rack" style="margin:3mm 0 1mm"><div class="ear"><i></i><i></i></div><div class="face"><div class="logo"><img src="../../img/mark.png" alt="">NEXORA</div><div class="leds"><i></i><i></i><i></i><i></i></div><span class="o2">POWERED BY OXYGEN O2</span><div class="ports"><i></i><i></i><i></i><i></i></div></div><div class="ear"><i></i><i></i></div></div></div></div>
+  </div>
+  <div class="foot"><span>NEXORA · CCTV &amp; network monitoring</span><span>3</span></div>
+</section>
+
+<!-- ============ 4 FEATURES + SCREENS + HARDWARE ============ -->
+<section class="pg">
+  <span class="eb">Features</span>
+  <h2>Everything you need to <span class="b">trust your CCTV.</span></h2>
+  <div class="grid g3" style="margin-top:4mm">
+    <div class="card"><div class="ic"><svg class="i"><use href="#radar"/></svg></div><h3>Automatic discovery</h3><p>Finds cameras, recorders and network devices and recognises the brand.</p></div>
+    <div class="card"><div class="ic"><svg class="i"><use href="#nvr"/></svg></div><h3>NVR &amp; camera health</h3><p>Channels, snapshots and PoE cameras behind each recorder.</p></div>
+    <div class="card"><div class="ic"><svg class="i"><use href="#hdd"/></svg></div><h3>Hard-disk status</h3><p>State, capacity and free space of every disk.</p></div>
+    <div class="card"><div class="ic"><svg class="i"><use href="#bell"/></svg></div><h3>Instant alerts</h3><p>Telegram, e-mail and on screen — down and back-up.</p></div>
+    <div class="card"><div class="ic"><svg class="i"><use href="#rep"/></svg></div><h3>Reports</h3><p>Uptime, outages, NVRs and cameras — PDF, Excel, CSV.</p></div>
+    <div class="card"><div class="ic"><svg class="i"><use href="#map"/></svg></div><h3>Floor plans &amp; wall screen</h3><p>See where the problem is; control-room view.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:7mm;grid-template-columns:1.3fr 1fr;align-items:start">
+    <div><div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="../../img/nvr-detail.jpg" alt=""></div><p class="cap">NEXORA Master — NVR health with disks, channels and firmware.</p></div>
+    <div>
+      <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="../../img/alert.jpg" alt=""></div><p class="cap">Missing-device alert the moment a device drops.</p>
+      <div class="grid g2" style="gap:3mm;margin-top:4mm;align-items:start"><div class="phone"><img src="../../img/phone-scan.jpg" alt=""></div><div class="phone"><img src="../../img/phone-ping.jpg" alt="" style="height:48mm;object-fit:cover;object-position:top"></div></div>
+      <p class="cap">NEXORA Scan &amp; Audit on Android.</p>
+    </div>
+  </div>
+  <div class="foot"><span>NEXORA · CCTV &amp; network monitoring</span><span>4</span></div>
+</section>
+
+<!-- ============ 5 BUY + COMPANY + CONTACT ============ -->
+<section class="pg">
+  <span class="eb">Two ways to get NEXORA</span>
+  <h2>Pick the model that <span class="b">fits your budget.</span></h2>
+  <div class="grid g2" style="margin-top:4mm">
+    <div class="buy hl"><span class="t">SaaS · subscription</span><h3>Pay as you go</h3><ul class="ck"><li>Monthly or annual fee per site</li><li>Updates and support included</li><li>Low starting cost — grow site by site</li></ul></div>
+    <div class="buy"><span class="t">Outright purchase</span><h3>Own it</h3><ul class="ck"><li>One-time perpetual licence</li><li>On your server or the NEXORA Server</li><li>Optional annual support &amp; updates</li></ul></div>
+  </div>
+  <p class="small" style="margin-top:2.5mm">Both options run on your premises with the NEXLINK™ secure protocol. Ask us for a quote based on your sites and devices.</p>
+  <div class="grid g2" style="margin-top:4mm">
+    <div class="card soft" style="padding:3.5mm 4.5mm"><p class="small" style="margin-bottom:2mm;font-weight:700;letter-spacing:.12em">WORKS WITH ALMOST ANY IP CCTV</p><div class="chips"><span class="chip">Hikvision</span><span class="chip">Dahua</span><span class="chip">Hanwha (Samsung)</span><span class="chip">Uniview</span><span class="chip">ONVIF devices</span></div></div>
+    <div class="card soft" style="padding:3.5mm 4.5mm"><p class="small" style="margin-bottom:2mm;font-weight:700;letter-spacing:.12em">RUNS ON</p><div class="chips"><span class="chip">Windows</span><span class="chip">macOS</span><span class="chip">Android</span><span class="chip">Any browser</span><span class="chip">NEXORA Server</span></div></div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:20mm 1fr;gap:5mm;align-items:center;margin-top:5mm">
+    <img src="../../img/llct-logo.png" alt="" style="width:20mm">
+    <div><span class="eb">Who we are</span><h2 style="font-size:17pt;margin-bottom:1.5mm">Built by CCTV people, in Dubai.</h2>
+    <p>Leaders Line Trading LLC (LLCT) has served the UAE since 2008 — <b style="color:var(--ink)">SIRA-approved</b> CCTV installer since 2013 and <b style="color:var(--ink)">approved by Abu Dhabi Police (MOI) through ADMCC</b> for CCTV works. Serving the UAE and Azerbaijan.</p></div>
+  </div>
+  <div class="prod" style="margin-top:4mm">
+    <div class="card"><span class="tag">DUBAI</span><h3>CCTV — SIRA approved</h3><p>Design, installation and AMC.</p></div>
+    <div class="card"><span class="tag">ABU DHABI</span><h3>CCTV — ADMCC approved</h3><p>CCTV works to Abu Dhabi standards.</p></div>
+    <div class="card"><span class="tag">O2IOT.AE</span><h3>Oxygen O2 IoT device</h3><p>Multi-purpose automation server with AI.</p></div>
+    <div class="card"><span class="tag">SECURITY</span><h3>O2 Exit door monitoring</h3><p>Alerts with camera snapshots.</p></div>
+    <div class="card"><span class="tag">INDUSTRY</span><h3>Industrial automation</h3><p>Pumps, irrigation, fire panels.</p></div>
+    <div class="card"><span class="tag">FUEL</span><h3>Petromate</h3><p>Tanks, pumps, nozzles, daily sales.</p></div>
+  </div>
+
+  <div class="contact" style="margin-top:5mm">
+    <div>
+      <h3 style="font-size:15pt;margin-bottom:3mm">Book a live demo</h3>
+      <div class="person"><div class="av">S</div><div><b style="font-size:10.5pt">Muhammed Shafi</b> <span style="font-size:7.5pt;color:#7c8db3">· SALES DIRECTOR</span><br><span style="font-size:8.8pt">+971 55 238 2293 · shafi@llct.net</span></div></div>
+      <div class="person"><div class="av" style="background:linear-gradient(135deg,#059669,#0891b2)">A</div><div><b style="font-size:10.5pt">Anwar Hussain</b> <span style="font-size:7.5pt;color:#7c8db3">· TECHNICAL DIRECTOR</span><br><span style="font-size:8.8pt">+971 50 803 1282 · anwar@llct.net</span></div></div>
+    </div>
+    <div>
+      <div class="r"><span>Mobile</span><b>+971 50 803 1282</b></div>
+      <div class="r"><span>Landline</span><b>04 880 5577</b></div>
+      <div class="r"><span>E-mail</span><b>info@llct.net</b></div>
+      <div class="r"><span></span><span style="width:auto;text-transform:none;letter-spacing:0;font-size:9pt;color:#c9d5ee;padding:0">anwar@llct.net · shafi@llct.net</span></div>
+      <div class="r"><span>Web</span><b>nexoracctv.com</b></div>
+      <div class="r"><span>Office</span><b>Airport Road, Dubai, UAE</b></div>
+      <div class="wa" style="margin-top:2mm">WhatsApp +971 50 803 1282</div>
+    </div>
+  </div>
+  <div class="foot"><span>© Leaders Line Trading LLC · NEXORA, NEXLINK and O2 are products of LLCT</span><span><b>nexoracctv.com</b></span></div>
+</section>
+</body></html>

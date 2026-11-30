@@ -1,0 +1,74 @@
+<section class="phero">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">Home</a> / Contact</div>
+    <span class="eyebrow">Contact &amp; demo</span>
+    <h1>Let's make sure <span class="grad">every camera is recording.</span></h1>
+    <p class="lead" style="margin:0 auto">Serving the UAE and Azerbaijan. Book a live demo, ask for pricing or become a NEXORA partner. The quickest way to reach us is WhatsApp.</p>
+  </div>
+</section>
+
+<section class="bt" style="padding-top:60px">
+  <div class="wrap contact">
+    <div class="cinfo rv">
+      <div class="citem"><div class="ic">{{i:users}}</div><div><small>Sales Director</small><b>Muhammed Shafi</b><br><a href="tel:+971552382293">+971 55 238 2293</a> · <a href="mailto:shafi@llct.net">shafi@llct.net</a></div></div>
+      <div class="citem"><div class="ic">{{i:wrench}}</div><div><small>Technical Director</small><b>Anwar Hussain</b><br><a href="tel:+971508031282">+971 50 803 1282</a> · <a href="mailto:anwar@llct.net">anwar@llct.net</a></div></div>
+      <a class="citem" href="https://wa.me/{{WA}}" data-wa><div class="ic wa">{{i:wa}}</div><div><small>WhatsApp</small><b>Chat with us now</b></div></a>
+      <a class="citem" href="tel:+971508031282"><div class="ic">{{i:phone}}</div><div><small>Mobile</small><b>+971 50 803 1282</b></div></a>
+      <a class="citem" href="tel:+97148805577"><div class="ic">{{i:phone}}</div><div><small>Landline</small><b>04 880 5577</b><br><span style="color:var(--mut)">+971 4 880 5577</span></div></a>
+      <div class="citem"><div class="ic">{{i:mail}}</div><div><small>E-mail</small><b><a href="mailto:info@llct.net">info@llct.net</a></b><br><a href="mailto:anwar@llct.net">anwar@llct.net</a> · <a href="mailto:shafi@llct.net">shafi@llct.net</a></div></div>
+      <div class="citem"><div class="ic">{{i:pin}}</div><div><small>Office</small><b>Leaders Line Trading LLC</b><br><span style="color:var(--mut)">Airport Road, Dubai, United Arab Emirates</span></div></div>
+      <div class="citem"><div class="ic">{{i:pin}}</div><div><small>Countries we serve</small><b>United Arab Emirates · Azerbaijan</b><br><span style="color:var(--mut)">Demos, installation and support in both countries</span></div></div>
+      <div class="citem"><div class="ic">{{i:download}}</div><div><small>NEXORA brochure (PDF)</small><b><a href="downloads/NEXORA-Brochure.pdf" download>Light — for print</a> · <a href="downloads/NEXORA-Brochure-Dark.pdf" download>Dark — for screen</a></b></div></div>
+      <div class="citem"><div class="ic">{{i:clock}}</div><div><small>Working hours</small><b>Mon – Sat, 9:00 – 18:00</b><br><span style="color:var(--mut)">Gulf Standard Time (GMT+4)</span></div></div>
+      <div class="map"><iframe title="Map: Airport Road, Dubai" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Airport+Road,+Dubai,+UAE&amp;output=embed"></iframe></div>
+    </div>
+
+    <form class="cf rv" action="contact.php" method="post" novalidate>
+      <h3>Send us a message</h3>
+      <p class="fine" style="margin-top:-8px">We usually reply within one working day.</p>
+      <div class="two">
+        <label>Your name *<input name="name" required autocomplete="name" maxlength="100"></label>
+        <label>Company<input name="company" autocomplete="organization" maxlength="120"></label>
+      </div>
+      <div class="two">
+        <label>Phone / WhatsApp *<input name="phone" type="tel" required autocomplete="tel" maxlength="40" placeholder="+971 …"></label>
+        <label>E-mail<input name="email" type="email" autocomplete="email" maxlength="120"></label>
+      </div>
+      <div class="two">
+        <label>I'm interested in
+          <select name="interest">
+            <option>Live demo</option>
+            <option>Pricing / quotation</option>
+            <option>NEXORA Site Audit app</option>
+            <option>Becoming a partner / reseller</option>
+            <option>CCTV installation or AMC</option>
+            <option>Support</option>
+            <option>Something else</option>
+          </select>
+        </label>
+        <label>Number of sites
+          <select name="sites"><option>1</option><option>2 – 5</option><option>6 – 20</option><option>21 – 50</option><option>More than 50</option></select>
+        </label>
+      </div>
+      <label>Message<textarea name="message" maxlength="3000" placeholder="Tell us about your sites, cameras and recorders…"></textarea></label>
+      <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="ts" value="">
+      <div class="msg" role="status" aria-live="polite"></div>
+      <div class="acts">
+        <button class="btn btn-p" type="submit">{{i:send}}Send message</button>
+        <button class="btn btn-wa" type="button" data-wa-form>{{i:wa}}Send via WhatsApp</button>
+      </div>
+      <p class="fine">By sending this form you agree that we may contact you about your enquiry. We never share your details.</p>
+    </form>
+  </div>
+</section>
+
+<section class="alt bt">
+  <div class="wrap">
+    <div class="grid g3">
+      <div class="card rv"><div class="ic">{{i:monitor}}</div><h3>Live demo</h3><p>20 minutes on a video call or at your office — we show real sites in NEXORA Master.</p></div>
+      <div class="card rv"><div class="ic">{{i:users}}</div><h3>Partners welcome</h3><p>CCTV installers and security companies can offer NEXORA to their own clients.</p></div>
+      <div class="card rv"><div class="ic">{{i:wrench}}</div><h3>Installation &amp; AMC</h3><p>Need the CCTV too? LLCT is a SIRA-approved installer with Dubai operations since 2008.</p></div>
+    </div>
+  </div>
+</section>
