@@ -61,7 +61,10 @@ if [[ "${1:-}" == "--set-url" ]]; then
   exit 0
 fi
 
-echo "${B}Fresh WordPress for llct.net on this Pi${N}"
+LOG=/var/log/llct-wp-fresh.log
+exec > >(tee -a "$LOG") 2>&1
+echo "${B}Fresh WordPress for llct.net on this Pi${N}   (log: $LOG)"
+cd /root
 PHPV=$(php -r 'echo PHP_VERSION;')
 command -v mysql >/dev/null || die "MariaDB is not installed — run pi/install.sh (or pi/setup.sh) first"
 EMAIL=${LLCT_WP_EMAIL:-$(php -r '$d = json_decode(@file_get_contents($argv[1]), true); echo $d["contact"]["email"] ?? "";' "$REPO/core/data/company.json" 2>/dev/null || true)}
@@ -85,12 +88,17 @@ fi
 # ---------------------------------------------------------------- 2. WordPress
 step "2. Download WordPress (PHP $PHPV)"
 need_wpcli
-wpc core download --locale=en_US --quiet || die "download failed"
+dl_tar() {   # fallback without WP-CLI: straight from wordpress.org
+  local v=$1 url=https://wordpress.org/latest.tar.gz; [[ -n $v ]] && url=https://wordpress.org/wordpress-$v.tar.gz
+  curl -fsSL "$url" | tar -xz -C "$WEB" --strip-components=1 && chown -R www-data:www-data "$WEB"
+}
+wpc core download --locale=en_US || { warn "WP-CLI download failed — downloading from wordpress.org directly"; dl_tar "" || die "download failed (internet?)"; }
 REQ=$(sed -n "s/^\$required_php_version = '\([^']*\)'.*/\1/p" "$WEB/wp-includes/version.php")
 if [[ -n $REQ ]] && php -r "exit(version_compare(PHP_VERSION, '$REQ', '<') ? 0 : 1);"; then
   warn "latest WordPress needs PHP $REQ — this Pi has $PHPV; installing WordPress 6.6 instead (update the Pi OS later)"
-  rm -rf "${WEB:?}/"*; wpc core download --version=6.6 --locale=en_US --quiet || die "download of 6.6 failed"
+  rm -rf "${WEB:?}/"*; wpc core download --version=6.6 --locale=en_US || dl_tar 6.6 || die "download of 6.6 failed"
 fi
+[[ -f $WEB/index.php && -f $WEB/wp-config-sample.php ]] || die "WordPress files are missing in $WEB after the download"
 ok "WordPress $(sed -n "s/^\$wp_version = '\([^']*\)'.*/\1/p" "$WEB/wp-includes/version.php")"
 
 # ---------------------------------------------------------------- 3. database + config
@@ -101,21 +109,29 @@ mysql -e "CREATE DATABASE \`$DB\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_
           ALTER USER '$DBUSER'@'localhost' IDENTIFIED BY '$DBPASS';
           GRANT ALL PRIVILEGES ON \`$DB\`.* TO '$DBUSER'@'localhost'; FLUSH PRIVILEGES;"
 URL="http://${IP:-localhost}:4044"
-wpc config create --dbname="$DB" --dbuser="$DBUSER" --dbpass="$DBPASS" --dbhost=localhost --dbprefix=wp_ --locale=en_US --skip-check --quiet \
-  --extra-php <<PHP
-/* LLCT Raspberry Pi — behind Cloudflare Tunnel */
-if ((\$_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' || strpos(\$_SERVER['HTTP_CF_VISITOR'] ?? '', 'https') !== false) { \$_SERVER['HTTPS'] = 'on'; }
-define( 'WP_HOME', '$URL' );
-define( 'WP_SITEURL', '$URL' );
-define( 'FS_METHOD', 'direct' );
-define( 'WP_MEMORY_LIMIT', '256M' );
-PHP
+DB=$DB DBUSER=$DBUSER DBPASS=$DBPASS URL=$URL php -r '
+  $d = $argv[1]; $s = file_get_contents("$d/wp-config-sample.php");
+  if ($s === false) { fwrite(STDERR, "no wp-config-sample.php\n"); exit(1); }
+  $s = strtr($s, ["database_name_here" => getenv("DB"), "username_here" => getenv("DBUSER"), "password_here" => getenv("DBPASS")]);
+  $s = preg_replace_callback("/put your unique phrase here/", function () { return bin2hex(random_bytes(32)); }, $s);
+  $u = getenv("URL");
+  $extra = "/* LLCT Raspberry Pi — behind Cloudflare Tunnel */\n"
+         . "if ((\$_SERVER[\x27HTTP_X_FORWARDED_PROTO\x27] ?? \x27\x27) === \x27https\x27 || strpos(\$_SERVER[\x27HTTP_CF_VISITOR\x27] ?? \x27\x27, \x27https\x27) !== false) { \$_SERVER[\x27HTTPS\x27] = \x27on\x27; }\n"
+         . "define( \x27WP_HOME\x27, \x27$u\x27 );\ndefine( \x27WP_SITEURL\x27, \x27$u\x27 );\n"
+         . "define( \x27FS_METHOD\x27, \x27direct\x27 );\ndefine( \x27WP_MEMORY_LIMIT\x27, \x27256M\x27 );\n\n";
+  $pos = strpos($s, "/* That");
+  $s = $pos === false ? $s . "\n" . $extra : substr($s, 0, $pos) . $extra . substr($s, $pos);
+  file_put_contents("$d/wp-config.php", $s) !== false or exit(1);
+' "$WEB" || die "could not write wp-config.php"
+chown www-data:www-data "$WEB/wp-config.php"; chmod 640 "$WEB/wp-config.php"
+php -l "$WEB/wp-config.php" >/dev/null || die "wp-config.php has a syntax error"
+mysql -u "$DBUSER" -p"$DBPASS" -e "SELECT 1" "$DB" >/dev/null 2>&1 || die "WordPress cannot log in to the database with the new password"
 ok "database '$DB' + wp-config.php"
 
 # ---------------------------------------------------------------- 4. install
 step "4. Install"
 APASS=$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 14)$(tr -dc '!@#%*' </dev/urandom | head -c 2)
-wpc core install --url="$URL" --title="$TITLE" --admin_user="$ADMIN" --admin_password="$APASS" --admin_email="$EMAIL" --skip-email --quiet || die "install failed"
+wpc core install --url="$URL" --title="$TITLE" --admin_user="$ADMIN" --admin_password="$APASS" --admin_email="$EMAIL" --skip-email || die "install failed (see the lines above)"
 wpc option update blogdescription "CCTV, IoT & automation — Dubai since 2008" --quiet
 wpc option update timezone_string "Asia/Dubai" --quiet
 wpc rewrite structure '/%postname%/' --hard --quiet
