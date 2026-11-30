@@ -1,0 +1,66 @@
+{
+  "_note": "Single source of truth for all LLCT websites (nexoracctv.com, llct.ae, llct.net, o2iot.ae). Edit here, run `python3 build.py`, push. The server also serves this file live at /api/company on every site.",
+
+  "company": {
+    "name": "Leaders Line Trading LLC",
+    "short": "LLCT",
+    "brand": "Leaders Line",
+    "since": 2008,
+    "address": { "street": "Airport Road", "city": "Dubai", "region": "Dubai", "country": "AE", "countryName": "United Arab Emirates" },
+    "markets": ["United Arab Emirates", "Azerbaijan"],
+    "marketCodes": ["AE", "AZ"],
+    "hours": "Mon–Sat 9:00–18:00",
+    "approvals": [
+      { "id": "sira", "title": "SIRA approved CCTV company", "detail": "Security Industry Regulatory Agency, Dubai — approved since 2013" },
+      { "id": "admcc", "title": "Abu Dhabi Police (MOI) ADMCC approved", "detail": "Approved to carry out CCTV works in the UAE" }
+    ]
+  },
+
+  "contact": {
+    "whatsapp": "971508031282",
+    "mobile": "+971 50 803 1282",
+    "landline": "04 880 5577",
+    "landlineIntl": "+97148805577",
+    "email": "info@llct.net",
+    "emails": ["info@llct.net", "anwar@llct.net", "shafi@llct.net"]
+  },
+
+  "people": [
+    { "id": "shafi", "name": "Muhammed Shafi", "role": "Sales Director", "phone": "+971 55 238 2293", "email": "shafi@llct.net", "contactType": "sales" },
+    { "id": "anwar", "name": "Anwar Hussain", "role": "Technical Director", "phone": "+971 50 803 1282", "email": "anwar@llct.net", "contactType": "technical support" }
+  ],
+
+  "sites": {
+    "nexora": { "domain": "nexoracctv.com", "url": "https://nexoracctv.com", "name": "NEXORA", "tagline": "CCTV & network monitoring", "enquiryTo": ["info@llct.net", "anwar@llct.net", "shafi@llct.net"] },
+    "ae":     { "domain": "llct.ae",        "url": "https://llct.ae",        "name": "Leaders Line", "tagline": "CCTV, IoT & automation — Dubai since 2008", "enquiryTo": ["info@llct.net", "anwar@llct.net", "shafi@llct.net"] },
+    "net":    { "domain": "llct.net",       "url": "https://llct.net",       "name": "Leaders Line", "tagline": "Leaders Line Trading LLC", "enquiryTo": ["info@llct.net", "anwar@llct.net", "shafi@llct.net"] },
+    "o2iot":  { "domain": "o2iot.ae",       "url": "https://o2iot.ae",       "name": "Oxygen O2", "tagline": "Monitor & control anything", "enquiryTo": ["info@llct.net", "anwar@llct.net"] }
+  },
+
+  "products": [
+    { "id": "nexora", "name": "NEXORA", "category": "Software", "icon": "monitor", "site": "nexora", "url": "https://nexoracctv.com",
+      "summary": "CCTV and network monitoring: every camera, NVR, switch and router at every site on one dashboard, with instant alerts the moment anything goes offline.",
+      "points": ["Agent, Master, Audit, Scan and rack-mount Server", "NEXLINK™ secure protocol — 0.2 s max node-to-server", "On-premises, no cloud dependency", "Works with almost any IP CCTV"] },
+    { "id": "cctv-sira", "name": "CCTV — SIRA approved", "category": "CCTV", "icon": "shield", "site": "ae", "url": "https://llct.ae/cctv#sira",
+      "summary": "Design, supply, installation and AMC of CCTV systems to SIRA standards in Dubai — an approved company since 2013.",
+      "points": ["Site survey, design and SIRA documentation", "Hikvision, Dahua, Hanwha and Uniview", "Annual maintenance contracts (AMC)", "Number-plate recognition (ANPR)"] },
+    { "id": "cctv-ad", "name": "CCTV — Abu Dhabi approved", "category": "CCTV", "icon": "shield", "site": "ae", "url": "https://llct.ae/cctv#abudhabi",
+      "summary": "Approved by Abu Dhabi Police (MOI) through ADMCC to carry out CCTV works in the UAE.",
+      "points": ["CCTV works to ADMCC requirements", "Commercial, retail, residential and industrial", "Installation, upgrades and maintenance", "24/7 health monitoring with NEXORA"] },
+    { "id": "o2", "name": "Oxygen O2 IoT", "category": "IoT", "icon": "zap", "site": "o2iot", "url": "https://o2iot.ae",
+      "summary": "Multi-purpose IoT automation server, designed and made in the UAE. Works locally, free from the cloud, with fast response.",
+      "points": ["Inputs, relays and local event log", "Telegram, IP cameras, Alexa, Google and Apple Home", "Powers the NEXORA Server", "Logic, schedules and scenes"] },
+    { "id": "o2-exit", "name": "O2 Exit-door monitoring", "category": "IoT", "icon": "lock", "site": "o2iot", "url": "https://o2iot.ae/solutions#exit-door",
+      "summary": "Watches every exit door, window or cash safe and alerts security the instant one opens — with a live snapshot from the nearest camera.",
+      "points": ["Door, window and safe contacts", "Camera snapshot with every alert", "Telegram and e-mail alerts", "Event history"] },
+    { "id": "o2-home", "name": "O2 Smart home", "category": "IoT", "icon": "home", "site": "o2iot", "url": "https://o2iot.ae/solutions#smart-home",
+      "summary": "Lights, curtains, AC, gates and scenes from one central DB box — controlled by logic, routines, your phone or your voice.",
+      "points": ["Lights, curtains, AC and gates", "Scenes and routines", "Phone and voice control", "Works without the internet"] },
+    { "id": "industrial", "name": "Industrial automation", "category": "Automation", "icon": "wrench", "site": "ae", "url": "https://llct.ae/solutions#industrial",
+      "summary": "The O2 server as a simple, reliable PLC-style controller for plant and building systems, with remote monitoring, alarms and history.",
+      "points": ["Pumps, tanks and irrigation", "Fire-alarm panel and temperature monitoring", "Relay control with logic and schedules", "Alerts on Telegram"] },
+    { "id": "petromate", "name": "Petromate", "category": "Automation", "icon": "truck", "site": "ae", "url": "https://llct.ae/solutions#petromate",
+      "summary": "Fuel-station monitoring for owners and operators: every station on one screen and on your phone.",
+      "points": ["Tank levels for each station", "Pumps and nozzles status", "Daily sales at a glance", "One dashboard for many stations"] }
+  ]
+}

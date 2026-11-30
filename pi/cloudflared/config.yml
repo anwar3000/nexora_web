@@ -1,0 +1,27 @@
+# Cloudflare Tunnel — /etc/cloudflared/config.yml on the Raspberry Pi
+# 1) cloudflared tunnel login
+# 2) cloudflared tunnel create llct-pi          → prints the tunnel ID and writes the credentials file
+# 3) replace TUNNEL_ID below (2 places), copy this file to /etc/cloudflared/config.yml
+# 4) cloudflared tunnel route dns llct-pi nexoracctv.com   (repeat for every hostname below)
+# 5) sudo cloudflared service install && sudo systemctl restart cloudflared
+tunnel: TUNNEL_ID
+credentials-file: /etc/cloudflared/TUNNEL_ID.json
+
+ingress:
+  - hostname: nexoracctv.com
+    service: http://localhost:80
+  - hostname: www.nexoracctv.com
+    service: http://localhost:80
+  - hostname: llct.ae
+    service: http://localhost:80
+  - hostname: www.llct.ae
+    service: http://localhost:80
+  - hostname: llct.net
+    service: http://localhost:80
+  - hostname: www.llct.net
+    service: http://localhost:80
+  - hostname: o2iot.ae
+    service: http://localhost:80
+  - hostname: www.o2iot.ae
+    service: http://localhost:80
+  - service: http_status:404

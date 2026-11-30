@@ -1,0 +1,12 @@
+# Shared API — mapped to /api on every LLCT site (Alias in pi/apache/llct-shared.conf)
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /api/
+  RewriteRule ^contact/?$ contact.php [L]
+  RewriteRule ^company/?$ company.php [L]
+  RewriteRule ^health/?$ health.php [L]
+</IfModule>
+<FilesMatch "^lib\.php$">
+  Require all denied
+</FilesMatch>
