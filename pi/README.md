@@ -144,7 +144,8 @@ Don't mix both for the same site without care: a git deploy replaces what was up
 ### Site ports (Cloudflare + office preview)
 Each website has its own port: `4041` nexoracctv.com · `4042` llct.ae · `4043` o2iot.ae · `4044` llct.net.
 Cloudflare Tunnel uses them (`localhost:404x`), and on the office network the same ports are live previews:
-`http://192.168.10.250:4042` = exactly what visitors of llct.ae see. Only localhost and 192.168.10.x can open them.
+`http://192.168.10.250:4042` = exactly what visitors of llct.ae see. The ports are not forwarded on the router, so from
+outside they are only reachable through the tunnel (i.e. as the real domains).
 Links are on the Dev console Health page. (`http://192.168.10.250/ae` does not exist: by IP address only `/dev` is served.)
 
 ## 6. Everyday use

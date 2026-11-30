@@ -66,7 +66,7 @@ step "3/7  Office network (who may open the Dev console and the site ports)"
 IP=$( (hostname -I 2>/dev/null || true) | awk '{print $1}')
 DETECTED=$( (ip -o -4 route show scope link 2>/dev/null || true) | awk '$1 ~ /\// && $1 !~ /^169\.254/ {print $1; exit}')
 LAN=${LLCT_LAN:-$(ask "Office network (CIDR)" "${DETECTED:-192.168.10.0/24}")}
-for f in /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-available/llct-preview.conf; do
+for f in /etc/apache2/sites-available/000-default.conf; do
   [[ -f $f ]] && sed -i -E "s#Require ip [0-9.]+/[0-9]+#Require ip $LAN#" "$f"
 done
 ok "allowed: $LAN  (this Pi: $IP)"
