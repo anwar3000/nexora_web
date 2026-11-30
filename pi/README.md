@@ -2,7 +2,7 @@
 
 ```
 Visitor ──https──▶ Cloudflare (DNS, SSL, www→apex, cache) ──Cloudflare Tunnel──▶ Raspberry Pi
-                                                                     cloudflared → Apache :80
+                                                                     cloudflared → Apache :8081-8084 (one port per site)
    nexoracctv.com  → /var/www/html/nexora     (static, from sites/nexora)
    llct.ae         → /var/www/html/ae         (static, from sites/ae)
    o2iot.ae        → /var/www/html/o2iot      (static, from sites/o2iot)
@@ -50,9 +50,16 @@ Enquiries are **always saved** in the database even if e-mail isn't set up yet �
    registrar's nameservers to Cloudflare. *(llct.ae / llct.net are at OnlyDomains today — change the NS there.)*
 2. **Zero Trust › Networks › Tunnels › Create a tunnel** › Cloudflared › name `llct-pi`.
    Copy the `sudo cloudflared service install <TOKEN>` command and run it on the Pi.
-3. In the tunnel, **Public hostnames** › add 8 entries, all with service **HTTP → `localhost:80`**:
-   `nexoracctv.com`, `www.nexoracctv.com`, `llct.ae`, `www.llct.ae`, `llct.net`, `www.llct.net`, `o2iot.ae`, `www.o2iot.ae`.
-   Cloudflare creates the DNS records itself.
+3. In the tunnel, **Public hostnames** › add 8 entries — type **HTTP**, each site to its own port on the Pi:
+
+   | Public hostname | Service |
+   |---|---|
+   | `nexoracctv.com`, `www.nexoracctv.com` | `HTTP` · `localhost:8081` |
+   | `llct.ae`, `www.llct.ae` | `HTTP` · `localhost:8082` |
+   | `o2iot.ae`, `www.o2iot.ae` | `HTTP` · `localhost:8083` |
+   | `llct.net`, `www.llct.net` | `HTTP` · `localhost:8084` |
+
+   Cloudflare creates the DNS records itself. Visitors never see the ports — they open `https://llct.ae` as usual.
    *(Prefer a config file? See `pi/cloudflared/config.yml`.)*
 4. Per domain: **SSL/TLS › Edge Certificates › Always Use HTTPS = On**.
 5. Optional: protect the inbox with **Zero Trust › Access › Applications** on `*/api/admin/*`
@@ -111,9 +118,11 @@ GitHub is optional: `sudo /opt/llct-sites/pi/deploy.sh` still deploys the git ve
 `sudo LLCT_GIT_AUTODEPLOY=1 bash /opt/llct-sites/pi/setup.sh` turns automatic 5-minute git deploys on.
 Don't mix both for the same site without care: a git deploy replaces what was uploaded.
 
-### Preview the sites on the office network
-`http://192.168.10.250:8081` nexoracctv.com · `:8082` llct.ae · `:8083` o2iot.ae · `:8084` llct.net — LAN only,
-links also on the Dev console Health page. (`http://192.168.10.250/ae` is *not* a thing: by IP address only `/dev` exists.)
+### Site ports (Cloudflare + office preview)
+Each website has its own port: `8081` nexoracctv.com · `8082` llct.ae · `8083` o2iot.ae · `8084` llct.net.
+Cloudflare Tunnel uses them (`localhost:808x`), and on the office network the same ports are live previews:
+`http://192.168.10.250:8082` = exactly what visitors of llct.ae see. Only localhost and 192.168.10.x can open them.
+Links are on the Dev console Health page. (`http://192.168.10.250/ae` does not exist: by IP address only `/dev` is served.)
 
 ## 6. Everyday use
 
