@@ -111,6 +111,10 @@ GitHub is optional: `sudo /opt/llct-sites/pi/deploy.sh` still deploys the git ve
 `sudo LLCT_GIT_AUTODEPLOY=1 bash /opt/llct-sites/pi/setup.sh` turns automatic 5-minute git deploys on.
 Don't mix both for the same site without care: a git deploy replaces what was uploaded.
 
+### Preview the sites on the office network
+`http://192.168.10.250:8081` nexoracctv.com · `:8082` llct.ae · `:8083` o2iot.ae · `:8084` llct.net — LAN only,
+links also on the Dev console Health page. (`http://192.168.10.250/ae` is *not* a thing: by IP address only `/dev` exists.)
+
 ## 6. Everyday use
 
 | Task | How |

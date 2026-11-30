@@ -14,7 +14,7 @@ echo "== 1. Packages (Apache, PHP + SQLite, rsync; MariaDB for the llct.net Word
 apt-get update -q
 apt-get install -y -q apache2 php libapache2-mod-php php-sqlite3 php-mbstring php-xml php-curl php-gd php-zip php-intl php-mysql \
                      mariadb-server rsync git curl
-a2enmod -q rewrite headers remoteip deflate expires setenvif alias >/dev/null
+a2enmod -q rewrite headers remoteip deflate expires setenvif alias macro env >/dev/null
 
 echo "== 2. Time zone"
 timedatectl set-timezone Asia/Dubai || true
@@ -47,6 +47,8 @@ for f in nexoracctv.com llct.ae llct.net o2iot.ae; do
 done
 install -m 644 $REPO/pi/apache/000-default.conf /etc/apache2/sites-available/000-default.conf
 a2ensite -q 000-default >/dev/null
+install -m 644 $REPO/pi/apache/llct-preview.conf /etc/apache2/sites-available/llct-preview.conf
+a2ensite -q llct-preview >/dev/null   # LAN previews on ports 8081-8084
 # lighter Apache for a Pi
 if [[ -f /etc/apache2/mods-available/mpm_prefork.conf ]]; then
   sed -i 's/MaxRequestWorkers\s\+[0-9]\+/MaxRequestWorkers 40/' /etc/apache2/mods-available/mpm_prefork.conf || true

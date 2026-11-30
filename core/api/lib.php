@@ -41,6 +41,8 @@ function company(): array {
 
 /* Which site is calling? Decided by the Host header (nexoracctv.com, llct.ae, llct.net, o2iot.ae, incl. www.) */
 function site_key(): string {
+    $env = getenv('LLCT_SITE') ?: ($_SERVER['LLCT_SITE'] ?? ($_SERVER['REDIRECT_LLCT_SITE'] ?? ''));
+    if ($env !== '' && isset(company()['sites'][$env])) return $env;   // LAN preview ports
     $host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
     $host = preg_replace('/^www\./', '', $host);
     foreach (company()['sites'] ?? [] as $k => $s) if ($s['domain'] === $host) return $k;
