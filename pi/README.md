@@ -74,7 +74,19 @@ Enquiries are **always saved** in the database even if e-mail isn't set up yet �
 6. Remove the old Cloudflare **Pages** project for nexora_web (Workers & Pages) so it doesn't fight the tunnel
    for nexoracctv.com.
 
-## 4. WordPress (llct.net) — copy it from the old server
+## 4. WordPress (llct.net)
+
+**Start with a fresh sample site** (then import a backup into it):
+```bash
+sudo bash /opt/llct-sites/pi/wordpress-fresh.sh                              # installs WordPress, prints the admin login
+sudo cat /root/llct-wordpress.txt                                            # show the login again
+sudo bash /opt/llct-sites/pi/wordpress-fresh.sh --set-url https://llct.net   # go live after the import
+```
+Admin user `llctadmin`, random strong password (shown once, kept in `/root/llct-wordpress.txt`, root-only).
+The address is `http://<pi>:4044` until you go live, so you can log in from the office. It comes with
+**All-in-One WP Migration** — wp-admin › All-in-One WP Migration › Import › your `.wpress` backup (Pi upload limit 512 MB).
+
+### Or copy it directly from the old server
 
 `pi/migrate-wordpress.sh` copies a WordPress site from another server (e.g. AWS) to this Pi over SSH —
 files + database — and sets it up as llct.net on port 4044. The old server is only read, never changed.
