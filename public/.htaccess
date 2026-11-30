@@ -11,6 +11,12 @@ Options -Indexes
   # /index.html -> /
   RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
   RewriteRule ^index\.html$ / [L,R=301]
+  # contact form endpoint (same URL as on Cloudflare Pages)
+  RewriteRule ^api/contact$ contact.php [L]
+  # clean URLs: /features -> features.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+)$ $1.html [L]
 </IfModule>
 
 <IfModule mod_headers.c>

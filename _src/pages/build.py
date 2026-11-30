@@ -2,7 +2,7 @@
 """Builds the static nexoracctv.com pages from src/*.body.html into /home/claude/site."""
 import re, json, pathlib
 SRC = pathlib.Path(__file__).parent
-OUT = pathlib.Path(__file__).resolve().parents[2]
+OUT = pathlib.Path(__file__).resolve().parents[2] / 'public'
 BASE = 'https://nexoracctv.com'
 WA = '971508031282'
 
@@ -111,7 +111,7 @@ ORG = {
 }
 
 def page(fn, cur, title, desc, body, ld=None, kw='', robots='index,follow'):
-    url = BASE + '/' + ('' if fn == 'index.html' else fn)
+    url = BASE + '/' + ('' if fn == 'index.html' else fn.replace('.html', ''))
     graph = [ORG] + (ld or [])
     graph.append({"@type": "WebPage", "@id": url + "#page", "url": url, "name": title, "description": desc, "isPartOf": {"@type": "WebSite", "@id": BASE + "/#site", "name": "NEXORA", "url": BASE + "/", "publisher": {"@id": BASE + "/#org"}}, "inLanguage": "en"})
     if fn != 'index.html':
@@ -153,6 +153,9 @@ def page(fn, cur, title, desc, body, ld=None, kw='', robots='index,follow'):
 </body>
 </html>
 '''
+    # clean URLs (Cloudflare Pages serves /features for features.html)
+    html = re.sub(r'href="index\.html(#[^"]*)?"', lambda m: f'href="/{m.group(1) or ""}"', html)
+    html = re.sub(r'href="(features|site-audit|products|contact)\.html(#[^"]*)?"', lambda m: f'href="/{m.group(1)}{m.group(2) or ""}"', html)
     (OUT / fn).write_text(html)
     print('wrote', fn, len(html))
 
