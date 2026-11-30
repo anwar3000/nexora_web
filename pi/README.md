@@ -74,25 +74,29 @@ Enquiries are **always saved** in the database even if e-mail isn't set up yet �
 6. Remove the old Cloudflare **Pages** project for nexora_web (Workers & Pages) so it doesn't fight the tunnel
    for nexoracctv.com.
 
-## 4. WordPress (llct.net)
+## 4. WordPress (llct.net) — copy it from the old server
+
+`pi/migrate-wordpress.sh` copies a WordPress site from another server (e.g. AWS) to this Pi over SSH —
+files + database — and sets it up as llct.net on port 4044. The old server is only read, never changed.
 
 ```bash
-# copy the site files (from the old server or a backup)
-sudo rsync -a old-site/ /var/www/html/net/  &&  sudo chown -R www-data:www-data /var/www/html/net
-# database
-sudo mysql -e "CREATE DATABASE llctnet; CREATE USER 'llctnet'@'localhost' IDENTIFIED BY 'STRONG-PASS'; GRANT ALL ON llctnet.* TO 'llctnet'@'localhost';"
-sudo mysql llctnet < llctnet.sql
+# on your Mac: copy the AWS key to the Pi (once)
+scp ~/Downloads/your-aws-key.pem pi@192.168.10.250:/home/pi/aws.pem
+
+# on the Pi
+sudo bash /opt/llct-sites/pi/migrate-wordpress.sh --check   # looks only: finds WordPress, database, size, PHP versions
+sudo bash /opt/llct-sites/pi/migrate-wordpress.sh           # copies (asks to confirm)
 ```
 
-In `/var/www/html/net/wp-config.php` set the DB name/user/password and add (above "That's all, stop editing"):
+It asks for the server address, SSH user (`ubuntu`, `admin`, `bitnami` …) and key file, finds WordPress by itself
+(`/var/www/html`, `/opt/bitnami/wordpress`, …), then: exports the database, streams the files, keeps anything already
+in `/var/www/html/net` as a renamed backup, creates the local MariaDB database, writes a Pi `wp-config.php`
+(HTTPS behind Cloudflare, address `https://llct.net`), replaces the old address everywhere (WP-CLI), installs the
+LLCT plugin and tests port 4044. Same WordPress users and passwords as before.
 
-```php
-if (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') { $_SERVER['HTTPS'] = 'on'; }
-define('WP_HOME', 'https://llct.net'); define('WP_SITEURL', 'https://llct.net');
-```
-
-Then run `sudo /opt/llct-sites/pi/deploy.sh --force` once — it installs the **LLCT Shared Data** plugin
-(see `sites/net/README.md` for its shortcodes).
+Notes: the AWS security group must allow SSH from the office. If the old server runs a newer PHP than the Pi,
+some plugins may need the Pi on Raspberry Pi OS Bookworm (PHP 8.2). Go live by pointing `llct.net` + `www.llct.net`
+to `localhost:4044` in the Cloudflare tunnel — keep the old server running until you are happy.
 
 ## 5. Dev console — health + deploys (office network only)
 
