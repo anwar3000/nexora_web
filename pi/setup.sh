@@ -27,7 +27,18 @@ if [[ ! -f /etc/llct/config.php ]]; then
   echo "   → edit /etc/llct/config.php (SMTP + admin password) afterwards"
 fi
 
-echo "== 4. Apache virtual hosts"
+echo "== 4. PHP limits for the Deploy panel (zip uploads)"
+for d in /etc/php/*/apache2/conf.d; do
+  cat > "$d/99-llct.ini" <<'INI'
+upload_max_filesize = 512M
+post_max_size = 520M
+max_execution_time = 600
+max_input_time = 600
+memory_limit = 256M
+INI
+done
+
+echo "== 4b. Apache virtual hosts"
 install -m 644 $REPO/pi/apache/llct-shared.conf /etc/apache2/llct-shared.conf
 for f in nexoracctv.com llct.ae llct.net o2iot.ae; do
   install -m 644 $REPO/pi/apache/$f.conf /etc/apache2/sites-available/$f.conf
@@ -42,12 +53,21 @@ fi
 apache2ctl configtest
 systemctl reload apache2 || systemctl restart apache2
 
-echo "== 5. First deploy + auto-deploy every 5 minutes"
+echo "== 5. First deploy (from the git copy) — later updates: the Deploy panel (zip upload)"
 chmod +x $REPO/pi/deploy.sh $REPO/pi/fetch-o2-media.sh
 $REPO/pi/deploy.sh --force
 echo "   o2iot.ae photos/PDFs (from the current o2iot.ae server — do this BEFORE moving o2iot.ae to the Pi):"
 LLCT_REPO=$REPO bash $REPO/pi/fetch-o2-media.sh
-echo "*/5 * * * * root $REPO/pi/deploy.sh --auto >/dev/null 2>&1" > /etc/cron.d/llct-deploy
+# Automatic deploy from GitHub is OFF by default (you deploy with zips in the Deploy panel).
+# To switch it on:  sudo LLCT_GIT_AUTODEPLOY=1 bash /opt/llct-sites/pi/setup.sh
+if [[ "${LLCT_GIT_AUTODEPLOY:-0}" == "1" ]]; then
+  echo "*/5 * * * * root $REPO/pi/deploy.sh --auto >/dev/null 2>&1" > /etc/cron.d/llct-deploy
+else
+  rm -f /etc/cron.d/llct-deploy
+fi
+# web folders writable by the web server, so the Deploy panel can update them
+install -d -m 770 -o www-data -g www-data /var/lib/llct/staging /var/lib/llct/backups
+chown -R www-data:www-data $WEB/nexora $WEB/ae $WEB/o2iot $WEB/shared $WEB/net
 cat > /etc/logrotate.d/llct-deploy <<'EOF'
 /var/log/llct-deploy.log { monthly rotate 6 compress missingok notifempty }
 EOF
@@ -64,12 +84,13 @@ cat <<'MSG'
 
 =====================================================================
  Setup done. Remaining steps (see pi/README.md for details):
-  1. sudo nano /etc/llct/config.php      → SMTP account + admin password hash
+  1. sudo nano /etc/llct/config.php      → SMTP account + admin password hash + deploy password hash
   2. Connect the tunnel — easiest from the Cloudflare dashboard:
        Zero Trust › Networks › Tunnels › Create tunnel (cloudflared) › name "llct-pi"
        copy the "sudo cloudflared service install <TOKEN>" line and run it here,
        then add the 8 public hostnames (each → HTTP  localhost:80).
   3. Copy the llct.net WordPress into /var/www/html/net (+ import its database).
   4. Test:  curl -H 'Host: llct.ae' http://localhost/api/health
+  5. Deploy panel:  https://llct.ae/api/deploy/   (office LAN: http://<pi-ip>/deploy/)
 =====================================================================
 MSG

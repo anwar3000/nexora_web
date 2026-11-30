@@ -16,6 +16,10 @@ return [
     // Create the hash on the Pi:  php -r 'echo password_hash("your-password", PASSWORD_DEFAULT), "\n";'
     'admin_password_hash' => '',
 
+    // Password for the Deploy panel at https://<any site>/api/deploy/  (upload zips → deploy) — use a DIFFERENT, strong password
+    'deploy_password_hash' => '',
+    // 'deploy_keep_backups' => 10,
+
     // 'db' => '/var/lib/llct/llct.db',
     // 'rate_per_hour' => 5,
 ];

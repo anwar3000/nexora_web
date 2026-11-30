@@ -30,7 +30,7 @@ log "deploying ${new:0:7} (was ${old:0:7})"
 # Optional: rebuild HTML from sources (the built files are committed, so this is only a safety net)
 if [[ "${LLCT_BUILD:-0}" == "1" ]] && command -v python3 >/dev/null; then python3 build.py >>"$LOG" 2>&1 || log "build failed — deploying committed files"; fi
 
-RSYNC="rsync -a --delete --chmod=D755,F644"
+RSYNC="rsync -a --delete --chmod=D775,F664"
 for site in nexora ae o2iot; do
   mkdir -p "$WEB/$site"
   # o2iot photos/PDFs live only on the server (assets/images, assets/files) — never delete them
@@ -63,5 +63,5 @@ done
 echo "{\"version\": \"$(tr -d '\n' < core/VERSION)\", $stamp}" > "$WEB/shared/api/deployed.json"
 log "  version $(tr -d '\n' < core/VERSION) · commit ${new:0:7}"
 
-chown -R root:www-data "$WEB/nexora" "$WEB/ae" "$WEB/o2iot" "$WEB/shared"
+chown -R www-data:www-data "$WEB/nexora" "$WEB/ae" "$WEB/o2iot" "$WEB/shared"   # writable for the Deploy panel
 log "done"

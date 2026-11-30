@@ -1,0 +1,234 @@
+<?php
+/* Deploy panel engine — upload a zip, validate it, stage it, show what changes, back up, apply, roll back.
+   Used by deploy/index.php. Settings (paths, password) come from /etc/llct/config.php via cfg(). */
+declare(strict_types=1);
+require_once dirname(__DIR__) . '/lib.php';
+
+function dcfg(): array {
+    $c = cfg();
+    $web = getenv('LLCT_WEB') ?: ($c['deploy_web_root'] ?? '/var/www/html');
+    $var = getenv('LLCT_VAR') ?: ($c['deploy_var'] ?? '/var/lib/llct');
+    $targets = $c['deploy_targets'] ?? [
+        'nexora' => ['label' => 'nexoracctv.com', 'path' => "$web/nexora", 'static' => true,  'protect' => []],
+        'ae'     => ['label' => 'llct.ae',        'path' => "$web/ae",     'static' => true,  'protect' => []],
+        'o2iot'  => ['label' => 'o2iot.ae',       'path' => "$web/o2iot",  'static' => true,  'protect' => ['assets/images/', 'assets/files/']],
+        'net'    => ['label' => 'llct.net (WordPress)', 'path' => "$web/net", 'static' => false,
+                     'protect' => ['wp-config.php', 'wp-content/uploads/', 'wp-content/mu-plugins/llct-shared.php', '.htaccess']],
+        'shared' => ['label' => 'Shared API + data', 'path' => "$web/shared", 'static' => false, 'protect' => ['api/VERSION', 'api/deployed.json']],
+    ];
+    return [
+        'targets' => $targets,
+        'staging' => "$var/staging",
+        'backups' => "$var/backups",
+        'lock'    => "$var/deploy.lock",
+        'keep_backups' => (int)($c['deploy_keep_backups'] ?? 10),
+        'max_files' => 30000,
+        'max_bytes' => 2 * 1024 * 1024 * 1024,     // 2 GB uncompressed (zip-bomb guard)
+    ];
+}
+
+const ALWAYS_PROTECT = ['.well-known/'];
+const SCRIPT_EXT = ['php', 'php3', 'php4', 'php5', 'php7', 'phtml', 'phar', 'pht', 'cgi', 'pl', 'py', 'sh', 'asp', 'aspx', 'jsp'];
+
+function ddb(): PDO {
+    $db = db();
+    $db->exec('CREATE TABLE IF NOT EXISTS deploys (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT NOT NULL DEFAULT (datetime(\'now\')),
+        site TEXT NOT NULL, action TEXT NOT NULL, mode TEXT, filename TEXT, version TEXT,
+        added INTEGER, changed INTEGER, removed INTEGER, backup TEXT, ip TEXT, ok INTEGER, note TEXT)');
+    return $db;
+}
+
+function dlog(array $r): void {
+    ddb()->prepare('INSERT INTO deploys (site, action, mode, filename, version, added, changed, removed, backup, ip, ok, note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+        ->execute([$r['site'], $r['action'], $r['mode'] ?? null, $r['filename'] ?? null, $r['version'] ?? null, $r['added'] ?? 0, $r['changed'] ?? 0,
+                   $r['removed'] ?? 0, $r['backup'] ?? null, client_ip(), $r['ok'] ?? 1, $r['note'] ?? null]);
+}
+
+function is_protected(string $rel, array $protect): bool {
+    foreach (array_merge(ALWAYS_PROTECT, $protect) as $p) {
+        if (str_ends_with($p, '/') ? str_starts_with($rel . '/', $p) || str_starts_with($rel, $p) : $rel === $p) return true;
+    }
+    return false;
+}
+
+function ignored_entry(string $name): bool {   // junk that zips from a Mac / Windows carry
+    return str_starts_with($name, '__MACOSX/') || preg_match('#(^|/)(\.DS_Store|Thumbs\.db|desktop\.ini|\._[^/]*)$#i', $name) === 1;
+}
+
+/* Validate a zip and extract it into a fresh staging folder. Returns staging info or throws. */
+function stage_zip(string $zipPath, string $origName, string $site): array {
+    $D = dcfg(); $T = $D['targets'][$site] ?? null;
+    if (!$T) throw new RuntimeException('Unknown site.');
+    if (!class_exists('ZipArchive')) throw new RuntimeException('PHP zip extension is missing (sudo apt install php-zip).');
+    $z = new ZipArchive();
+    if ($z->open($zipPath) !== true) throw new RuntimeException('This is not a valid .zip file.');
+
+    $names = []; $total = 0; $blocked = [];
+    for ($i = 0; $i < $z->numFiles; $i++) {
+        $st = $z->statIndex($i); $n = $st['name'];
+        if (ignored_entry($n)) continue;
+        if ($n === '' || str_contains($n, "\0") || str_contains($n, '\\') || $n[0] === '/' || preg_match('#(^|/)\.\.(/|$)#', $n) || preg_match('#^[A-Za-z]:#', $n))
+            throw new RuntimeException('Unsafe path inside the zip: ' . htmlspecialchars($n));
+        $z->getExternalAttributesIndex($i, $os, $attr);
+        if ($os === ZipArchive::OPSYS_UNIX && ((($attr >> 16) & 0170000) === 0120000)) throw new RuntimeException('Symbolic links are not allowed: ' . htmlspecialchars($n));
+        $total += $st['size'];
+        if (!str_ends_with($n, '/')) {
+            $names[] = $n;
+            if ($T['static'] && in_array(strtolower(pathinfo($n, PATHINFO_EXTENSION)), SCRIPT_EXT, true)) $blocked[] = $n;
+        }
+    }
+    if (!$names) throw new RuntimeException('The zip is empty.');
+    if (count($names) > $D['max_files']) throw new RuntimeException('Too many files in the zip.');
+    if ($total > $D['max_bytes']) throw new RuntimeException('The zip is too large when unpacked.');
+    if ($blocked) throw new RuntimeException($T['label'] . ' is a static site — script files are not allowed: ' . htmlspecialchars(implode(', ', array_slice($blocked, 0, 5))) . (count($blocked) > 5 ? ' …' : ''));
+
+    // a zip made by "Compress folder" has one top folder (e.g. o2iot-website/) — deploy its contents
+    $tops = array_unique(array_map(fn($n) => explode('/', $n)[0], $names));
+    $strip = (count($tops) === 1 && str_contains($names[0], '/')) ? $tops[0] . '/' : '';
+
+    $id = date('Ymd-His') . '-' . bin2hex(random_bytes(3));
+    $dir = $D['staging'] . "/$id";
+    if (!@mkdir("$dir/files", 0770, true)) throw new RuntimeException('Cannot create the staging folder ' . $D['staging']);
+    for ($i = 0; $i < $z->numFiles; $i++) {
+        $n = $z->getNameIndex($i);
+        if (ignored_entry($n) || str_ends_with($n, '/')) continue;
+        $rel = $strip ? substr($n, strlen($strip)) : $n;
+        if ($rel === '') continue;
+        $dst = "$dir/files/$rel";
+        if (!is_dir(dirname($dst))) mkdir(dirname($dst), 0775, true);
+        $in = $z->getStream($n); $out = fopen($dst, 'wb');
+        if (!$in || !$out) throw new RuntimeException('Could not unpack ' . htmlspecialchars($n));
+        stream_copy_to_stream($in, $out); fclose($in); fclose($out);
+    }
+    $z->close();
+
+    $ver = null; $vf = "$dir/files/version.json";
+    if (is_file($vf)) { $j = json_decode((string)file_get_contents($vf), true); $ver = $j['version'] ?? null; }
+    elseif (is_file("$dir/files/api/VERSION")) $ver = trim((string)file_get_contents("$dir/files/api/VERSION"));
+    $meta = ['id' => $id, 'site' => $site, 'filename' => basename($origName), 'version' => $ver, 'stripped' => $strip, 'created' => time(), 'files' => count($names)];
+    file_put_contents("$dir/meta.json", json_encode($meta));
+    return $meta;
+}
+
+function list_files(string $root, array $protect = [], bool $skipProtected = false): array {
+    $out = [];
+    if (!is_dir($root)) return $out;
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::LEAVES_ONLY);
+    foreach ($it as $f) {
+        if (!$f->isFile() || $f->isLink()) continue;
+        $rel = ltrim(str_replace('\\', '/', substr($f->getPathname(), strlen($root))), '/');
+        if ($skipProtected && is_protected($rel, $protect)) continue;
+        $out[$rel] = $f->getSize();
+    }
+    ksort($out);
+    return $out;
+}
+
+/* What would change: added / changed / removed (removed only in replace mode; protected files are never removed). */
+function diff_stage(array $meta, string $mode): array {
+    $D = dcfg(); $T = $D['targets'][$meta['site']];
+    $src = $D['staging'] . "/{$meta['id']}/files";
+    $new = list_files($src); $cur = list_files($T['path']);
+    $added = $changed = $removed = $kept = [];
+    foreach ($new as $rel => $size) {
+        if (!isset($cur[$rel])) $added[] = $rel;
+        elseif ($cur[$rel] !== $size || md5_file("$src/$rel") !== md5_file("{$T['path']}/$rel")) $changed[] = $rel;
+    }
+    foreach ($cur as $rel => $size) {
+        if (isset($new[$rel])) continue;
+        if ($mode === 'replace' && !is_protected($rel, $T['protect'])) $removed[] = $rel; else $kept[] = $rel;
+    }
+    return compact('added', 'changed', 'removed', 'kept');
+}
+
+function backup_site(string $site): ?string {
+    $D = dcfg(); $T = $D['targets'][$site];
+    if (!is_dir($T['path'])) return null;
+    $files = list_files($T['path'], $T['protect'], true);   // big protected folders (photos, uploads) are not backed up — they are never touched
+    if (!$files) return null;
+    @mkdir($D['backups'] . "/$site", 0770, true);
+    $ver = '';
+    if (is_file("{$T['path']}/version.json")) { $j = json_decode((string)file_get_contents("{$T['path']}/version.json"), true); if (!empty($j['version'])) $ver = '-v' . preg_replace('/[^0-9A-Za-z.]/', '', $j['version']); }
+    $name = "$site-" . date('Ymd-His') . "$ver.zip";
+    $z = new ZipArchive();
+    if ($z->open($D['backups'] . "/$site/$name", ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) throw new RuntimeException('Could not create the backup.');
+    foreach ($files as $rel => $_) $z->addFile("{$T['path']}/$rel", $rel);
+    $z->close();
+    // keep the newest N backups
+    $all = glob($D['backups'] . "/$site/*.zip") ?: []; rsort($all);
+    foreach (array_slice($all, $D['keep_backups']) as $old) @unlink($old);
+    return $name;
+}
+
+function apply_stage(array $meta, string $mode): array {
+    $D = dcfg(); $T = $D['targets'][$meta['site']];
+    $src = $D['staging'] . "/{$meta['id']}/files"; $dst = $T['path'];
+    $lock = fopen($D['lock'], 'c'); if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) throw new RuntimeException('Another deploy is running — try again in a minute.');
+    try {
+        $diff = diff_stage($meta, $mode);
+        $backup = backup_site($meta['site']);
+        if (!is_dir($dst)) mkdir($dst, 0775, true);
+        foreach (array_merge($diff['added'], $diff['changed']) as $rel) {
+            $to = "$dst/$rel"; if (!is_dir(dirname($to))) mkdir(dirname($to), 0775, true);
+            $tmp = dirname($to) . '/.deploy-' . bin2hex(random_bytes(4));
+            if (!copy("$src/$rel", $tmp) || !rename($tmp, $to)) { @unlink($tmp); throw new RuntimeException("Could not write $rel — check folder permissions (www-data)."); }
+            @chmod($to, 0664);
+        }
+        foreach ($diff['removed'] as $rel) @unlink("$dst/$rel");
+        if ($diff['removed']) remove_empty_dirs($dst);
+        // stamp version.json for static sites
+        $vf = "$dst/version.json";
+        if (is_file($vf)) { $j = json_decode((string)file_get_contents($vf), true) ?: []; $j['deployed'] = date('Y-m-d H:i:s T'); $j['via'] = 'upload: ' . $meta['filename']; file_put_contents($vf, json_encode($j) . "\n"); }
+        if ($meta['site'] === 'shared' && is_dir("$dst/api")) file_put_contents("$dst/api/deployed.json", json_encode(['version' => $meta['version'], 'deployed' => date('Y-m-d H:i:s T'), 'via' => 'upload: ' . $meta['filename']]));
+        dlog(['site' => $meta['site'], 'action' => $meta['restore'] ?? false ? 'restore' : 'deploy', 'mode' => $mode, 'filename' => $meta['filename'], 'version' => $meta['version'],
+              'added' => count($diff['added']), 'changed' => count($diff['changed']), 'removed' => count($diff['removed']), 'backup' => $backup]);
+        discard_stage($meta['id']);
+        return $diff + ['backup' => $backup];
+    } finally { flock($lock, LOCK_UN); fclose($lock); }
+}
+
+function remove_empty_dirs(string $root): void {
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+    foreach ($it as $f) if ($f->isDir() && !$f->isLink() && !(new FilesystemIterator($f->getPathname()))->valid()) @rmdir($f->getPathname());
+}
+
+function rrmdir(string $d): void {
+    if (!is_dir($d)) return;
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($d, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+    foreach ($it as $f) $f->isDir() && !$f->isLink() ? @rmdir($f->getPathname()) : @unlink($f->getPathname());
+    @rmdir($d);
+}
+
+function stage_meta(string $id): ?array {
+    if (!preg_match('/^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$/', $id)) return null;
+    $f = dcfg()['staging'] . "/$id/meta.json";
+    return is_file($f) ? json_decode((string)file_get_contents($f), true) : null;
+}
+
+function discard_stage(string $id): void { if (stage_meta($id)) rrmdir(dcfg()['staging'] . "/$id"); }
+
+function cleanup_staging(): void {   // staged uploads older than 1 day
+    foreach (glob(dcfg()['staging'] . '/*', GLOB_ONLYDIR) ?: [] as $d) if (filemtime($d) < time() - 86400) rrmdir($d);
+}
+
+function site_status(string $site): array {
+    $T = dcfg()['targets'][$site]; $p = $T['path']; $v = null;
+    if (is_file("$p/version.json")) $v = json_decode((string)file_get_contents("$p/version.json"), true);
+    elseif ($site === 'shared' && is_file("$p/api/deployed.json")) $v = json_decode((string)file_get_contents("$p/api/deployed.json"), true);
+    elseif ($site === 'shared' && is_file("$p/api/VERSION")) $v = ['version' => trim((string)file_get_contents("$p/api/VERSION"))];
+    return ['exists' => is_dir($p), 'writable' => is_dir($p) ? is_writable($p) : is_writable(dirname($p)), 'version' => $v];
+}
+
+function backups(string $site): array {
+    $out = [];
+    foreach (glob(dcfg()['backups'] . "/$site/*.zip") ?: [] as $f) $out[] = ['name' => basename($f), 'size' => filesize($f), 'time' => filemtime($f)];
+    usort($out, fn($a, $b) => $b['time'] <=> $a['time']);
+    return $out;
+}
+
+function backup_path(string $site, string $name): ?string {
+    if (!isset(dcfg()['targets'][$site]) || !preg_match('/^[a-z0-9]+-[0-9]{8}-[0-9]{6}(-v[0-9A-Za-z.]+)?\.zip$/', $name)) return null;
+    $p = dcfg()['backups'] . "/$site/$name";
+    return is_file($p) ? $p : null;
+}

@@ -38,8 +38,8 @@ or copy the old `assets/images` and `assets/files` folders to `/var/www/html/o2i
 ## 2. Secrets — `/etc/llct/config.php`
 
 ```bash
-php -r 'echo password_hash("choose-a-password", PASSWORD_DEFAULT), "\n";'   # copy the output
-sudo nano /etc/llct/config.php      # SMTP account + paste the hash into admin_password_hash (single quotes!)
+php -r 'echo password_hash("choose-a-password", PASSWORD_DEFAULT), "\n";'   # once for the inbox, once (different password) for Deploy
+sudo nano /etc/llct/config.php      # SMTP account + paste hashes into admin_password_hash and deploy_password_hash (single quotes!)
 ```
 
 Enquiries are **always saved** in the database even if e-mail isn't set up yet — nothing is lost.
@@ -80,12 +80,39 @@ define('WP_HOME', 'https://llct.net'); define('WP_SITEURL', 'https://llct.net');
 Then run `sudo /opt/llct-sites/pi/deploy.sh --force` once — it installs the **LLCT Shared Data** plugin
 (see `sites/net/README.md` for its shortcodes).
 
-## 5. Everyday use
+## 5. Deploying updates — the Deploy panel (zip upload)
+
+**https://llct.ae/api/deploy/** (works on every LLCT domain) · on the office network also **http://&lt;pi-ip&gt;/deploy/**
+
+1. On your computer: `python3 build.py --zip` → `dist/nexora-v1.2.3.zip`, `ae-v…`, `o2iot-v…`, `shared-v…`
+   (or zip any site folder yourself — a single top folder and Mac `__MACOSX` junk are removed automatically).
+2. Sign in (deploy password), choose the website, choose the zip and the mode:
+   - **Update** — adds and overwrites files, removes nothing (safe default)
+   - **Replace** — the site becomes an exact copy of the zip; protected paths are always kept
+     (o2iot `assets/images` + `assets/files`; WordPress `wp-config.php`, `wp-content/uploads`, `.htaccess`)
+3. **Review**: version now → new, every new / changed / removed file. Nothing has changed yet.
+4. **Deploy** (asks for confirmation) → a backup zip of the current site is made first, then the files are copied in.
+5. Check the version number at the bottom of the site.
+
+Each site card shows the live version and its last 10 backups — **Download**, **Restore** (one click roll-back, asks first)
+or **Delete** (asks first). **History** lists every deploy, restore and failed attempt with time and IP.
+
+Safety: password + CSRF protection, no `..` / absolute paths / symlinks in zips, no PHP or other scripts on the static
+sites, size limits, one deploy at a time. Recommended: put Cloudflare **Access** on `*/api/deploy/*` and `*/api/admin/*`
+so only your e-mail can even open the login page.
+
+Upload limit: 512 MB on the Pi, but **100 MB through Cloudflare** (free plan) — for a big WordPress zip use the LAN address.
+
+GitHub is optional now: `sudo /opt/llct-sites/pi/deploy.sh` still deploys the git version by hand, and
+`sudo LLCT_GIT_AUTODEPLOY=1 bash /opt/llct-sites/pi/setup.sh` turns automatic 5-minute git deploys back on.
+Don't mix both for the same site without care: a git deploy replaces what was uploaded.
+
+## 6. Everyday use
 
 | Task | How |
 |---|---|
-| Update a site | edit, `python3 build.py`, commit, push → live within 5 min |
-| Deploy now | `sudo /opt/llct-sites/pi/deploy.sh` |
+| Update a site | `python3 build.py --zip` → upload in the Deploy panel |
+| Deploy from git instead | `sudo /opt/llct-sites/pi/deploy.sh` |
 | Deploy log | `tail -f /var/log/llct-deploy.log` |
 | Read enquiries (all sites) | `https://llct.ae/api/admin/` (works on every domain) |
 | Health check | `https://llct.ae/api/health` |

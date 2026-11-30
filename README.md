@@ -8,6 +8,8 @@
 | **llct.net** | `sites/net` (notes only) | `/var/www/html/net` | WordPress (copied by hand) |
 
 Cloudflare handles the domains, DNS and HTTPS and reaches the Pi through a **Cloudflare Tunnel**.
+Updates are deployed by **uploading zips** in the Deploy panel (`python3 build.py --zip` → `https://llct.ae/api/deploy/`) —
+preview, automatic backup, one-click roll-back. GitHub is the source archive.
 Server setup: **[pi/README.md](pi/README.md)**.
 
 ## How the sites share information
@@ -23,6 +25,7 @@ core/api/                ← shared PHP on the Pi, mapped to /api on every domai
    contact.php           POST /api/contact  — every site's contact form → SQLite + e-mail to that site's recipients
    company.php           GET  /api/company  — shared data as JSON
    health.php            GET  /api/health
+   deploy/               /api/deploy/       — Deploy panel: upload zip → review changes → deploy (backup + roll-back)
    admin/                /api/admin/        — ONE inbox for enquiries from all four sites (password, CSV export,
                                               status/notes, every delete asks for confirmation)
 core/lib/llct.py         shared build library (icons, SEO, product cards, contact form, sitemap, .htaccess)
@@ -54,7 +57,7 @@ Placeholders usable in any nexora / llct.ae page body: `{{i:icon}}`, `{{WA}}`, `
 `{{SHAFI_PHONE}}`, `{{ANWAR_EMAIL}}` …, and on llct.ae / o2iot.ae also `{{products:category=CCTV}}`,
 `{{products:site=o2iot}}`, `{{products:id=o2,nexora}}`, `{{form}}`, `{{people}}`.
 
-Commit the built `public/` files too — the Pi deploys exactly what is in `main`.
+Commit the built `public/` files too, so GitHub always holds what is live.
 
 ## NEXORA brochure
 
