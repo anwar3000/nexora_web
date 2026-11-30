@@ -1,0 +1,6 @@
+# LLCT Dev console — LAN only (Apache: pi/apache/000-default.conf also restricts /dev to 192.168.10.0/24)
+Options -Indexes
+DirectoryIndex index.php
+<FilesMatch "^(lib|health-view)\.php$|^VERSION$">
+  Require all denied
+</FilesMatch>

@@ -38,8 +38,8 @@ or copy the old `assets/images` and `assets/files` folders to `/var/www/html/o2i
 ## 2. Secrets — `/etc/llct/config.php`
 
 ```bash
-php -r 'echo password_hash("choose-a-password", PASSWORD_DEFAULT), "\n";'   # once for the inbox, once (different password) for Deploy
-sudo nano /etc/llct/config.php      # SMTP account + paste hashes into admin_password_hash and deploy_password_hash (single quotes!)
+php -r 'echo password_hash("choose-a-password", PASSWORD_DEFAULT), "\n";'   # for the inbox (and optionally the Dev console)
+sudo nano /etc/llct/config.php      # SMTP account + paste the hash into admin_password_hash (single quotes!)
 ```
 
 Enquiries are **always saved** in the database even if e-mail isn't set up yet — nothing is lost.
@@ -80,38 +80,43 @@ define('WP_HOME', 'https://llct.net'); define('WP_SITEURL', 'https://llct.net');
 Then run `sudo /opt/llct-sites/pi/deploy.sh --force` once — it installs the **LLCT Shared Data** plugin
 (see `sites/net/README.md` for its shortcodes).
 
-## 5. Deploying updates — the Deploy panel (zip upload)
+## 5. Dev console — health + deploys (office network only)
 
-**https://llct.ae/api/deploy/** (works on every LLCT domain) · on the office network also **http://&lt;pi-ip&gt;/deploy/**
+**http://192.168.10.250/dev** — opens only from `192.168.10.x` (Apache *and* the PHP code check this;
+anything arriving through Cloudflare is refused). Optional extra password: `dev_password_hash` in `/etc/llct/config.php`.
+If the Pi gets a different LAN address or subnet, change `Require ip` in `/etc/apache2/sites-available/000-default.conf`
+and `dev_allow_ips` in the config. Give the Pi a fixed address (DHCP reservation for 192.168.10.250 on the router).
 
-1. On your computer: `python3 build.py --zip` → `dist/nexora-v1.2.3.zip`, `ae-v…`, `o2iot-v…`, `shared-v…`
+**Health** (live, every 3 s): CPU total + per core and clock, temperature, RAM and swap, load average, disks,
+network speed per interface, Apache / Cloudflare Tunnel / MariaDB / cron status, power & throttling warnings
+(under-voltage, overheating), top processes, and every website's live version, deploy time and size. Warnings appear at the top.
+
+**Deploy**:
+1. On your computer: `python3 build.py --zip` → `dist/nexora-v1.2.3.zip`, `ae-…`, `o2iot-…`, `shared-…`, `dev-…`
    (or zip any site folder yourself — a single top folder and Mac `__MACOSX` junk are removed automatically).
-2. Sign in (deploy password), choose the website, choose the zip and the mode:
+2. Choose the website, the zip and the mode:
    - **Update** — adds and overwrites files, removes nothing (safe default)
    - **Replace** — the site becomes an exact copy of the zip; protected paths are always kept
      (o2iot `assets/images` + `assets/files`; WordPress `wp-config.php`, `wp-content/uploads`, `.htaccess`)
 3. **Review**: version now → new, every new / changed / removed file. Nothing has changed yet.
 4. **Deploy** (asks for confirmation) → a backup zip of the current site is made first, then the files are copied in.
-5. Check the version number at the bottom of the site.
+5. Check the version number at the bottom of the site (or on the Health page).
 
-Each site card shows the live version and its last 10 backups — **Download**, **Restore** (one click roll-back, asks first)
-or **Delete** (asks first). **History** lists every deploy, restore and failed attempt with time and IP.
+Each site has its last 10 backups — **Download**, **Restore** (one-click roll-back) and **Delete**, all with confirmation.
+**History** lists every deploy, restore and failed attempt. Safety: no `..` / absolute paths / symlinks, no PHP or
+other scripts on the static sites, size limits (512 MB upload), one deploy at a time. "This Dev console" can update
+itself (Update mode only).
 
-Safety: password + CSRF protection, no `..` / absolute paths / symlinks in zips, no PHP or other scripts on the static
-sites, size limits, one deploy at a time. Recommended: put Cloudflare **Access** on `*/api/deploy/*` and `*/api/admin/*`
-so only your e-mail can even open the login page.
-
-Upload limit: 512 MB on the Pi, but **100 MB through Cloudflare** (free plan) — for a big WordPress zip use the LAN address.
-
-GitHub is optional now: `sudo /opt/llct-sites/pi/deploy.sh` still deploys the git version by hand, and
-`sudo LLCT_GIT_AUTODEPLOY=1 bash /opt/llct-sites/pi/setup.sh` turns automatic 5-minute git deploys back on.
+GitHub is optional: `sudo /opt/llct-sites/pi/deploy.sh` still deploys the git version by hand, and
+`sudo LLCT_GIT_AUTODEPLOY=1 bash /opt/llct-sites/pi/setup.sh` turns automatic 5-minute git deploys on.
 Don't mix both for the same site without care: a git deploy replaces what was uploaded.
 
 ## 6. Everyday use
 
 | Task | How |
 |---|---|
-| Update a site | `python3 build.py --zip` → upload in the Deploy panel |
+| Update a site | `python3 build.py --zip` → http://192.168.10.250/dev › Deploy |
+| Pi health | http://192.168.10.250/dev (office network) |
 | Deploy from git instead | `sudo /opt/llct-sites/pi/deploy.sh` |
 | Deploy log | `tail -f /var/log/llct-deploy.log` |
 | Read enquiries (all sites) | `https://llct.ae/api/admin/` (works on every domain) |

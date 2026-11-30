@@ -8,6 +8,7 @@
 #   sites/ae/public      → /var/www/html/ae       (llct.ae)
 #   sites/o2iot/public   → /var/www/html/o2iot    (o2iot.ae)
 #   core/api, core/data  → /var/www/html/shared/  (/api and /shared/data on every site)
+#   dev/                 → /var/www/html/dev      (Dev console, office LAN only: http://192.168.10.250/dev)
 #   core/wordpress/*.php → /var/www/html/net/wp-content/mu-plugins/   (llct.net — WordPress itself is NOT touched)
 set -euo pipefail
 
@@ -41,6 +42,10 @@ done
 # fetch any o2iot photos/PDFs that are missing (quick no-op once they are all there)
 LLCT_REPO="$REPO" LLCT_WEB="$WEB" bash pi/fetch-o2-media.sh >>"$LOG" 2>&1 || true
 
+mkdir -p "$WEB/dev"
+$RSYNC dev/ "$WEB/dev/"
+log "  dev console → $WEB/dev"
+
 mkdir -p "$WEB/shared"
 $RSYNC core/api/  "$WEB/shared/api/"
 install -m 644 core/VERSION "$WEB/shared/api/VERSION"
@@ -63,5 +68,5 @@ done
 echo "{\"version\": \"$(tr -d '\n' < core/VERSION)\", $stamp}" > "$WEB/shared/api/deployed.json"
 log "  version $(tr -d '\n' < core/VERSION) · commit ${new:0:7}"
 
-chown -R www-data:www-data "$WEB/nexora" "$WEB/ae" "$WEB/o2iot" "$WEB/shared"   # writable for the Deploy panel
+chown -R www-data:www-data "$WEB/nexora" "$WEB/ae" "$WEB/o2iot" "$WEB/shared" "$WEB/dev"   # writable for the Deploy panel
 log "done"

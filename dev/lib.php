@@ -1,8 +1,65 @@
 <?php
-/* Deploy panel engine — upload a zip, validate it, stage it, show what changes, back up, apply, roll back.
-   Used by deploy/index.php. Settings (paths, password) come from /etc/llct/config.php via cfg(). */
+/* LLCT Dev console — shared code (config, access control, deploy engine, health readings).
+   Lives at /var/www/html/dev, reachable ONLY on the office LAN: http://192.168.10.250/dev
+   Settings: /etc/llct/config.php  (dev_password_hash, dev_allow_ips, deploy_*). */
 declare(strict_types=1);
-require_once dirname(__DIR__) . '/lib.php';
+
+const LLCT_CONF = '/etc/llct/config.php';
+const DEV_ROOT = __DIR__;
+
+function cfg(): array {
+    static $c = null;
+    if ($c === null) {
+        $c = ['dev_allow_ips' => ['192.168.10.0/24'], 'dev_password_hash' => ''];
+        if (is_file(LLCT_CONF)) { $o = @include LLCT_CONF; if (is_array($o)) $c = array_merge($c, $o); }
+        if (getenv('LLCT_DEV_ALLOW')) $c['dev_allow_ips'] = explode(',', getenv('LLCT_DEV_ALLOW'));   // local tests
+    }
+    return $c;
+}
+
+function client_ip(): string { return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'; }   // LAN only — never trust forwarded headers here
+
+function ip_in(string $ip, string $cidr): bool {
+    if (!str_contains($cidr, '/')) return $ip === $cidr;
+    [$net, $bits] = explode('/', $cidr, 2);
+    $a = @inet_pton($ip); $b = @inet_pton($net);
+    if ($a === false || $b === false || strlen($a) !== strlen($b)) return false;
+    $bits = (int)$bits; $bytes = intdiv($bits, 8); $rem = $bits % 8;
+    if (strncmp($a, $b, $bytes) !== 0) return false;
+    if ($rem === 0) return true;
+    $mask = chr((0xff << (8 - $rem)) & 0xff);
+    return (($a[$bytes] & $mask) === ($b[$bytes] & $mask));
+}
+
+/* Hard stop for anyone outside the office network (Apache also blocks this — belt and braces). */
+function lan_only(): void {
+    $ip = client_ip();
+    // requests that came through Cloudflare carry these headers — refuse them outright
+    if (!empty($_SERVER['HTTP_CF_CONNECTING_IP']) || !empty($_SERVER['HTTP_CF_RAY'])) { http_response_code(403); exit('LAN only'); }
+    foreach ((array)cfg()['dev_allow_ips'] as $c) if (ip_in($ip, trim($c))) return;
+    http_response_code(403); exit('LAN only — this console is available on the office network only.');
+}
+
+function db(): PDO {
+    static $pdo = null;
+    if ($pdo) return $pdo;
+    $path = getenv('LLCT_DEV_DB') ?: (cfg()['dev_db'] ?? '/var/lib/llct/dev.db');
+    if (!is_dir(dirname($path))) @mkdir(dirname($path), 0770, true);
+    $pdo = new PDO('sqlite:' . $path, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+    $pdo->exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=3000;');
+    return $pdo;
+}
+
+function dev_version(): string { return trim((string)@file_get_contents(DEV_ROOT . '/VERSION')) ?: 'dev'; }
+
+/* session + optional password (LAN restriction always applies) */
+function dev_session(): void {
+    session_set_cookie_params(['httponly' => true, 'samesite' => 'Strict', 'path' => rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/']);
+    session_name('llct_dev');
+    session_start();
+    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
+}
+function dev_logged_in(): bool { return cfg()['dev_password_hash'] === '' || !empty($_SESSION['dev_ok']); }
 
 function dcfg(): array {
     $c = cfg();
@@ -14,7 +71,8 @@ function dcfg(): array {
         'o2iot'  => ['label' => 'o2iot.ae',       'path' => "$web/o2iot",  'static' => true,  'protect' => ['assets/images/', 'assets/files/']],
         'net'    => ['label' => 'llct.net (WordPress)', 'path' => "$web/net", 'static' => false,
                      'protect' => ['wp-config.php', 'wp-content/uploads/', 'wp-content/mu-plugins/llct-shared.php', '.htaccess']],
-        'shared' => ['label' => 'Shared API + data', 'path' => "$web/shared", 'static' => false, 'protect' => ['api/VERSION', 'api/deployed.json']],
+        'shared' => ['label' => 'Shared API + data', 'path' => "$web/shared", 'static' => false, 'protect' => ['api/deployed.json']],
+        'dev'    => ['label' => 'This Dev console', 'path' => "$web/dev", 'static' => false, 'protect' => [], 'update_only' => true],
     ];
     return [
         'targets' => $targets,
@@ -183,6 +241,7 @@ function apply_stage(array $meta, string $mode): array {
         if ($meta['site'] === 'shared' && is_dir("$dst/api")) file_put_contents("$dst/api/deployed.json", json_encode(['version' => $meta['version'], 'deployed' => date('Y-m-d H:i:s T'), 'via' => 'upload: ' . $meta['filename']]));
         dlog(['site' => $meta['site'], 'action' => $meta['restore'] ?? false ? 'restore' : 'deploy', 'mode' => $mode, 'filename' => $meta['filename'], 'version' => $meta['version'],
               'added' => count($diff['added']), 'changed' => count($diff['changed']), 'removed' => count($diff['removed']), 'backup' => $backup]);
+        @unlink(sys_get_temp_dir() . '/llct-du-' . md5($dst));   // refresh the size shown on the Health page
         discard_stage($meta['id']);
         return $diff + ['backup' => $backup];
     } finally { flock($lock, LOCK_UN); fclose($lock); }
@@ -231,4 +290,92 @@ function backup_path(string $site, string $name): ?string {
     if (!isset(dcfg()['targets'][$site]) || !preg_match('/^[a-z0-9]+-[0-9]{8}-[0-9]{6}(-v[0-9A-Za-z.]+)?\.zip$/', $name)) return null;
     $p = dcfg()['backups'] . "/$site/$name";
     return is_file($p) ? $p : null;
+}
+
+/* ======================= Raspberry Pi health ======================= */
+function sh(string $cmd): ?string {   // shell helper; returns null where exec is disabled
+    if (!function_exists('shell_exec') || in_array('shell_exec', array_map('trim', explode(',', (string)ini_get('disable_functions'))), true)) return null;
+    $o = @shell_exec($cmd . ' 2>/dev/null'); return $o === null || $o === false ? null : trim($o);
+}
+function rf(string $f): ?string { return is_readable($f) ? trim((string)@file_get_contents($f)) : null; }
+
+function cpu_times(): array {
+    $out = [];
+    foreach (file('/proc/stat') ?: [] as $l) {
+        if (!preg_match('/^(cpu\d*)\s+(.*)$/', $l, $m)) continue;
+        $v = array_map('intval', preg_split('/\s+/', trim($m[2])));
+        $idle = ($v[3] ?? 0) + ($v[4] ?? 0); $tot = array_sum(array_slice($v, 0, 8));
+        $out[$m[1]] = [$tot, $idle];
+    }
+    return $out;
+}
+
+function health_snapshot(bool $full = false): array {
+    $a = cpu_times(); usleep(250000); $b = cpu_times();
+    $cpu = []; foreach ($b as $k => [$t, $i]) { $dt = $t - ($a[$k][0] ?? 0); $di = $i - ($a[$k][1] ?? 0); $cpu[$k] = $dt > 0 ? round(100 * (1 - $di / $dt), 1) : 0.0; }
+    $cores = max(1, count($cpu) - 1);
+
+    $mi = []; foreach (file('/proc/meminfo') ?: [] as $l) if (preg_match('/^(\w+):\s+(\d+)/', $l, $m)) $mi[$m[1]] = (int)$m[2] * 1024;
+    $memTotal = $mi['MemTotal'] ?? 0; $memAvail = $mi['MemAvailable'] ?? 0;
+
+    $temp = rf('/sys/class/thermal/thermal_zone0/temp'); $temp = $temp !== null ? round((int)$temp / 1000, 1) : null;
+    $freq = rf('/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq'); $freq = $freq !== null ? round((int)$freq / 1000) : null;
+    $up = (float)explode(' ', (string)rf('/proc/uptime'))[0];
+
+    $net = [];
+    foreach (array_slice(file('/proc/net/dev') ?: [], 2) as $l) {
+        [$if, $rest] = array_map('trim', explode(':', $l, 2)); if ($if === 'lo') continue;
+        $v = preg_split('/\s+/', trim($rest)); $net[$if] = ['rx' => (int)$v[0], 'tx' => (int)$v[8]];
+    }
+
+    $disks = [];
+    foreach (['/' => 'System (SD / SSD)', '/var/www' => 'Web folders'] as $p => $label) {
+        if (!is_dir($p)) continue; $t = @disk_total_space($p); $f = @disk_free_space($p);
+        if ($t) $disks[] = ['path' => $p, 'label' => $label, 'total' => $t, 'free' => $f, 'used_pct' => round(100 * (1 - $f / $t), 1)];
+    }
+
+    // throttling / under-voltage (www-data must be in the "video" group for vcgencmd — setup.sh does that)
+    $thr = null; $t = sh('vcgencmd get_throttled');
+    if ($t && preg_match('/0x([0-9a-f]+)/i', $t, $m)) {
+        $v = hexdec($m[1]);
+        $thr = ['raw' => '0x' . $m[1], 'now' => array_values(array_filter([$v & 1 ? 'Under-voltage' : null, $v & 2 ? 'Frequency capped' : null, $v & 4 ? 'Throttled' : null, $v & 8 ? 'Temperature limit' : null])),
+                'since_boot' => array_values(array_filter([$v & 0x10000 ? 'Under-voltage' : null, $v & 0x20000 ? 'Frequency capped' : null, $v & 0x40000 ? 'Throttled' : null, $v & 0x80000 ? 'Temperature limit' : null]))];
+    }
+
+    $svc = [];
+    $names = ['apache2' => 'Apache (websites)', 'cloudflared' => 'Cloudflare Tunnel', 'mariadb' => 'MariaDB (WordPress)', 'cron' => 'Cron'];
+    $st = sh('systemctl is-active ' . implode(' ', array_keys($names)));
+    if ($st !== null) { $lines = explode("\n", $st); $i = 0; foreach ($names as $k => $l) $svc[] = ['name' => $k, 'label' => $l, 'state' => trim($lines[$i++] ?? 'unknown')]; }
+
+    $h = [
+        'time' => date('Y-m-d H:i:s'), 'ts' => microtime(true),
+        'cpu' => ['total' => $cpu['cpu'] ?? 0, 'cores' => array_values(array_diff_key($cpu, ['cpu' => 1])), 'count' => $cores, 'mhz' => $freq],
+        'load' => sys_getloadavg() ?: [0, 0, 0], 'temp' => $temp,
+        'mem' => ['total' => $memTotal, 'avail' => $memAvail, 'used_pct' => $memTotal ? round(100 * (1 - $memAvail / $memTotal), 1) : 0,
+                  'swap_total' => $mi['SwapTotal'] ?? 0, 'swap_used' => ($mi['SwapTotal'] ?? 0) - ($mi['SwapFree'] ?? 0)],
+        'uptime' => $up, 'net' => $net, 'disks' => $disks, 'throttle' => $thr, 'services' => $svc,
+    ];
+    if ($full) {
+        $h['model'] = rtrim((string)rf('/proc/device-tree/model'), "\0") ?: php_uname('m');
+        $os = []; foreach (file('/etc/os-release') ?: [] as $l) if (preg_match('/^(\w+)="?([^"]*)"?/', trim($l), $m)) $os[$m[1]] = $m[2];
+        $h['os'] = $os['PRETTY_NAME'] ?? php_uname('s'); $h['kernel'] = php_uname('r'); $h['hostname'] = gethostname();
+        $h['ips'] = sh('hostname -I') ?? ($_SERVER['SERVER_ADDR'] ?? '');
+        $h['php'] = PHP_VERSION; $h['apache'] = $_SERVER['SERVER_SOFTWARE'] ?? '';
+        $ps = sh('ps -eo pid,user,%cpu,%mem,etime,comm --sort=-%cpu | head -9');
+        $h['procs'] = [];
+        if ($ps) foreach (array_slice(explode("\n", $ps), 1) as $l) { $c = preg_split('/\s+/', trim($l), 6); if (count($c) === 6) $h['procs'][] = array_combine(['pid', 'user', 'cpu', 'mem', 'time', 'cmd'], $c); }
+        $h['sites'] = [];
+        foreach (dcfg()['targets'] as $k => $t) { $s = site_status($k); $h['sites'][] = ['key' => $k, 'label' => $t['label'], 'path' => $t['path'], 'exists' => $s['exists'], 'writable' => $s['writable'], 'version' => $s['version'], 'size' => folder_size($t['path'])]; }
+    }
+    return $h;
+}
+
+function folder_size(string $p): ?int {   // cached 5 minutes — du on a WordPress folder can take a moment
+    if (!is_dir($p)) return null;
+    $cache = sys_get_temp_dir() . '/llct-du-' . md5($p);
+    if (is_file($cache) && filemtime($cache) > time() - 300) return (int)file_get_contents($cache);
+    $o = sh('du -sb ' . escapeshellarg($p)); $n = $o !== null ? (int)$o : null;
+    if ($n === null) { $n = 0; foreach (list_files($p) as $sz) $n += $sz; }
+    @file_put_contents($cache, (string)$n);
+    return $n;
 }

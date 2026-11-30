@@ -16,8 +16,10 @@ return [
     // Create the hash on the Pi:  php -r 'echo password_hash("your-password", PASSWORD_DEFAULT), "\n";'
     'admin_password_hash' => '',
 
-    // Password for the Deploy panel at https://<any site>/api/deploy/  (upload zips → deploy) — use a DIFFERENT, strong password
-    'deploy_password_hash' => '',
+    // Dev console — http://192.168.10.250/dev (health + deploy). Only the office network can open it.
+    // Optional extra password (recommended if guests use the office Wi-Fi); leave '' for no password.
+    'dev_password_hash' => '',
+    'dev_allow_ips'     => ['192.168.10.0/24'],
     // 'deploy_keep_backups' => 10,
 
     // 'db' => '/var/lib/llct/llct.db',

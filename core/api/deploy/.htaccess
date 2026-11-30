@@ -1,5 +1,0 @@
-Options -Indexes
-DirectoryIndex index.php
-<FilesMatch "^deploylib\.php$">
-  Require all denied
-</FilesMatch>

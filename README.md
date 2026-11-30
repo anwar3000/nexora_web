@@ -8,8 +8,9 @@
 | **llct.net** | `sites/net` (notes only) | `/var/www/html/net` | WordPress (copied by hand) |
 
 Cloudflare handles the domains, DNS and HTTPS and reaches the Pi through a **Cloudflare Tunnel**.
-Updates are deployed by **uploading zips** in the Deploy panel (`python3 build.py --zip` → `https://llct.ae/api/deploy/`) —
-preview, automatic backup, one-click roll-back. GitHub is the source archive.
+Updates are deployed by **uploading zips** in the **Dev console** — `http://192.168.10.250/dev`, office network only
+(`python3 build.py --zip` → upload → review → deploy, automatic backup, one-click roll-back). It also shows the Pi's
+health live: CPU, temperature, RAM, load, disks, network, services, top processes, site versions. GitHub is the source archive.
 Server setup: **[pi/README.md](pi/README.md)**.
 
 ## How the sites share information
@@ -25,12 +26,12 @@ core/api/                ← shared PHP on the Pi, mapped to /api on every domai
    contact.php           POST /api/contact  — every site's contact form → SQLite + e-mail to that site's recipients
    company.php           GET  /api/company  — shared data as JSON
    health.php            GET  /api/health
-   deploy/               /api/deploy/       — Deploy panel: upload zip → review changes → deploy (backup + roll-back)
    admin/                /api/admin/        — ONE inbox for enquiries from all four sites (password, CSV export,
                                               status/notes, every delete asks for confirmation)
 core/lib/llct.py         shared build library (icons, SEO, product cards, contact form, sitemap, .htaccess)
 core/js/llct.js          shared front-end script for llct.ae
                          (o2iot.ae keeps its own assets/o2/main.js; its forms also save to the shared inbox)
+dev/                     Dev console (LAN only, /var/www/html/dev): Health + Deploy + History
 core/assets/             shared images (LLCT logo) → copied to /img/shared/ on every site
 ```
 

@@ -20,7 +20,8 @@ echo "== 2. Time zone"
 timedatectl set-timezone Asia/Dubai || true
 
 echo "== 3. Folders"
-mkdir -p $WEB/nexora $WEB/ae $WEB/net $WEB/o2iot $WEB/shared /var/www/empty /etc/llct
+mkdir -p $WEB/nexora $WEB/ae $WEB/net $WEB/o2iot $WEB/shared $WEB/dev /var/www/empty /etc/llct
+usermod -aG video www-data || true      # lets the Dev console read vcgencmd (power / throttling)
 install -d -m 770 -o www-data -g www-data /var/lib/llct          # shared enquiries database (outside the web root)
 if [[ ! -f /etc/llct/config.php ]]; then
   install -m 640 -o root -g www-data $REPO/pi/config.sample.php /etc/llct/config.php
@@ -53,7 +54,7 @@ fi
 apache2ctl configtest
 systemctl reload apache2 || systemctl restart apache2
 
-echo "== 5. First deploy (from the git copy) — later updates: the Deploy panel (zip upload)"
+echo "== 5. First deploy (from the git copy) — later updates: Dev console › Deploy (zip upload)"
 chmod +x $REPO/pi/deploy.sh $REPO/pi/fetch-o2-media.sh
 $REPO/pi/deploy.sh --force
 echo "   o2iot.ae photos/PDFs (from the current o2iot.ae server — do this BEFORE moving o2iot.ae to the Pi):"
@@ -67,7 +68,7 @@ else
 fi
 # web folders writable by the web server, so the Deploy panel can update them
 install -d -m 770 -o www-data -g www-data /var/lib/llct/staging /var/lib/llct/backups
-chown -R www-data:www-data $WEB/nexora $WEB/ae $WEB/o2iot $WEB/shared $WEB/net
+chown -R www-data:www-data $WEB/nexora $WEB/ae $WEB/o2iot $WEB/shared $WEB/net $WEB/dev
 cat > /etc/logrotate.d/llct-deploy <<'EOF'
 /var/log/llct-deploy.log { monthly rotate 6 compress missingok notifempty }
 EOF
@@ -84,13 +85,13 @@ cat <<'MSG'
 
 =====================================================================
  Setup done. Remaining steps (see pi/README.md for details):
-  1. sudo nano /etc/llct/config.php      → SMTP account + admin password hash + deploy password hash
+  1. sudo nano /etc/llct/config.php      → SMTP account + inbox password hash (+ optional Dev console password)
   2. Connect the tunnel — easiest from the Cloudflare dashboard:
        Zero Trust › Networks › Tunnels › Create tunnel (cloudflared) › name "llct-pi"
        copy the "sudo cloudflared service install <TOKEN>" line and run it here,
        then add the 8 public hostnames (each → HTTP  localhost:80).
   3. Copy the llct.net WordPress into /var/www/html/net (+ import its database).
   4. Test:  curl -H 'Host: llct.ae' http://localhost/api/health
-  5. Deploy panel:  https://llct.ae/api/deploy/   (office LAN: http://<pi-ip>/deploy/)
+  5. Dev console (health + deploy), office network only:  http://192.168.10.250/dev
 =====================================================================
 MSG
