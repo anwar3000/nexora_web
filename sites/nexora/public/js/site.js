@@ -3,6 +3,21 @@
 var NX = Object.assign({ waText: "Hello, I'm interested in NEXORA CCTV monitoring. Please share details." },
   /*CFG*/{"whatsapp": "971508031282", "phone": "+971 50 803 1282", "email": "info@llct.net"}/*CFG*/);
 
+/* Visitor counter (shared API /api/visits — counts each visitor once a day; office previews and bots are not counted) */
+(function () {
+  var box = document.querySelector('[data-visits]'); if (!box || !window.fetch) return;
+  var bot = navigator.webdriver || /bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent);
+  fetch('/api/visits', { method: bot ? 'GET' : 'POST', headers: { 'Accept': 'application/json' }, keepalive: true })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (!j || !j.ok || !j.visitors) return;
+      box.querySelector('[data-visits-n]').textContent = j.visitors.toLocaleString('en-US');
+      box.title = j.today.toLocaleString('en-US') + ' today · ' + j.views.toLocaleString('en-US') + ' page views in total';
+      box.hidden = false;
+    })
+    .catch(function () {});
+})();
+
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };

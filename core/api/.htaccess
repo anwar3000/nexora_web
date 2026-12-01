@@ -6,6 +6,7 @@ Options -Indexes
   RewriteRule ^contact/?$ contact.php [L]
   RewriteRule ^company/?$ company.php [L]
   RewriteRule ^health/?$ health.php [L]
+  RewriteRule ^visits/?$ visits.php [L]
 </IfModule>
 <FilesMatch "^lib\.php$">
   Require all denied

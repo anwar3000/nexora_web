@@ -402,3 +402,18 @@ function folder_size(string $p): ?int {   // cached 5 minutes — du on a WordPr
     @file_put_contents($cache, (string)$n);
     return $n;
 }
+
+/* Visitor numbers from the shared API database (written by /api/visits) — read-only */
+function site_visits(string $site): ?array {
+    static $pdo = false;
+    if ($pdo === false) {
+        $pdo = null; $f = getenv('LLCT_DB') ?: (cfg()['db'] ?? '/var/lib/llct/llct.db');
+        if (is_readable($f)) { try { $pdo = new PDO('sqlite:' . $f, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]); } catch (Throwable $e) { $pdo = null; } }
+    }
+    if (!$pdo) return null;
+    try {
+        $q = $pdo->prepare('SELECT COUNT(*) v, COALESCE(SUM(views),0) p, SUM(day = ?) t FROM visits WHERE site = ?');
+        $q->execute([date('Y-m-d'), $site]); $r = $q->fetch(PDO::FETCH_ASSOC);
+        return ['visitors' => (int)$r['v'], 'today' => (int)$r['t'], 'views' => (int)$r['p']];
+    } catch (Throwable $e) { return null; }   // table not created yet
+}

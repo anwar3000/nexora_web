@@ -58,7 +58,7 @@ FOOTER = f'''<footer><div class="wrap">
       <li><span style="color:var(--mut);font-size:.94rem">{' · '.join(['UAE' if m.startswith('United Arab') else m for m in CO['markets']])}</span></li>
     </ul></div>
   </div>
-  <div class="fbot"><span>© <span data-yr>2026</span> Leaders Line Trading LLC · NEXORA is a product of LLCT, Dubai. · {llct.version_html()}</span><span>SIRA approved since 2013 · Abu Dhabi Police (MOI) ADMCC approved</span></div>
+  <div class="fbot"><span>© <span data-yr>2026</span> Leaders Line Trading LLC · NEXORA is a product of LLCT, Dubai. · {llct.version_html()}<span class="visits" data-visits hidden> · <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-2px"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> <b data-visits-n></b> visitors</span></span><span>SIRA approved since 2013 · Abu Dhabi Police (MOI) ADMCC approved</span></div>
 </div></footer>
 <a class="wa-float" href="https://wa.me/{WA}" data-wa aria-label="Chat with us on WhatsApp">{I['wa']}</a>
 <script src="js/site.js" defer></script>'''
