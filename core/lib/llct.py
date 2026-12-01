@@ -19,8 +19,9 @@ except Exception:
     _NOW = _dt.now()
 VERSION = (ROOT / 'core' / 'VERSION').read_text().strip()
 BUILT = _NOW.strftime('%d %b %Y %H:%M')
-def version_label(): return f'v{VERSION} · {BUILT}'
-def version_html(): return f'<span class="ver" title="Website version — build {BUILT} (Dubai time)">v{VERSION} · {BUILT}</span>'
+BUILT_SHORT = _NOW.strftime('%d%m%y')   # shown on the sites: ddmmyy
+def version_label(): return f'v{VERSION} · {BUILT_SHORT}'
+def version_html(): return f'<span class="ver" title="Website version {VERSION}, built {BUILT} (Dubai time)">v{VERSION} · {BUILT_SHORT}</span>'
 
 def esc(s): return _html.escape(str(s), quote=True)
 def tel_href(num):
@@ -146,6 +147,9 @@ Options -Indexes
   # /index.html -> /
   RewriteCond %{{THE_REQUEST}} \\s/index\\.html[\\s?] [NC]
   RewriteRule ^index\\.html$ / [L,R=301]
+  # /page.html -> /page  (old links keep working, Google moves to the clean address)
+  RewriteCond %{{THE_REQUEST}} \\s/+([^?\\s]+?)\\.html[\\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L,NE]
   # clean URLs: /about -> about.html
   RewriteCond %{{REQUEST_FILENAME}} !-f
   RewriteCond %{{REQUEST_FILENAME}}.html -f

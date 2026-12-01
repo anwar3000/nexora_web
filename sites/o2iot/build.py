@@ -16,12 +16,24 @@ SRC, OUT = HERE / 'src' / 'site', HERE / 'public'
 if OUT.exists(): shutil.rmtree(OUT)
 shutil.copytree(SRC, OUT)
 
+PAGES = sorted(p.stem for p in SRC.glob('*.html') if p.stem != 'index')
+ALT = '|'.join(re.escape(x) for x in PAGES)
+def clean_urls(t):
+    """contactus.html → /contactus, https://o2iot.ae/contactus.html → https://o2iot.ae/contactus, index.html → /"""
+    t = re.sub(r'https://o2iot\.ae/(%s)\.html' % ALT, r'https://o2iot.ae/\1', t)
+    t = t.replace('https://o2iot.ae/index.html', 'https://o2iot.ae/')
+    t = re.sub(r'(?<=["\'=\s>])(?:\./)?(%s)\.html' % ALT, r'/\1', t)
+    t = re.sub(r'(?<=["\'=\s>])(?:\./)?index\.html', '/', t)
+    return t
+
 media = set()
 for f in sorted(OUT.rglob('*')):
     if f.suffix not in ('.html', '.css', '.js', '.xml'): continue
     s = f.read_text(encoding='utf-8'); o = s
     for m in re.finditer(r'(?:https://o2iot\.ae)?/?(assets/(?:images|files)/[^"\'()\s,]+)', s):
         media.add(m.group(1))
+    if f.suffix in ('.html', '.xml'):
+        s = clean_urls(s)
     if f.suffix == '.html':
         # load photos from this server (keeps canonical / og:image meta tags absolute)
         # every photo/PDF reference → /assets/... except <meta content=...> and JSON-LD (search engines need absolute URLs)
@@ -43,6 +55,19 @@ Options -Indexes
   RewriteEngine On
   RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]
   RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+  # old pages that moved
+  RewriteRule ^(page8|o2_home_automation_dubai)(\\.html)?$ /contactus [R=301,L]
+  RewriteRule ^homeautomation(\\.html)?$ /o2_smart_home_automation_dubai [R=301,L]
+  # /index.html -> /   and   /page.html -> /page  (clean addresses, old links keep working)
+  RewriteCond %{THE_REQUEST} \\s/+index\\.html[\\s?] [NC]
+  RewriteRule ^ / [R=301,L]
+  RewriteCond %{THE_REQUEST} \\s/+([^?\\s]+?)\\.html[\\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L,NE]
+  # /page -> page.html (served without showing .html)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
 </IfModule>
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
