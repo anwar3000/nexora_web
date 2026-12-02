@@ -96,11 +96,11 @@ def fill(body):
 def org_ld(base):
     a = CO['address']
     return {"@type": "Organization", "@id": base + "/#org", "name": CO['name'], "alternateName": CO['short'],
-            "url": base + "/", "logo": base + "/img/icon-512.png", "email": CT['email'], "telephone": CT['landlineIntl'],
+            "url": base + "/", "logo": base + "/img/icon-512.png", "email": CT['email'], "telephone": tel_href(CT['mobile']).replace('tel:',''),
             "foundingDate": str(CO['since']),
             "contactPoint": [{"@type": "ContactPoint", "telephone": re.sub(r'[^+\d]', '', p['phone']), "contactType": p['contactType'],
                               "name": f"{p['name']} — {p['role']}", "email": p['email'], "areaServed": CO['marketCodes'], "availableLanguage": ["English"]} for p in PEOPLE]
-                            + [{"@type": "ContactPoint", "telephone": CT['landlineIntl'], "contactType": "customer service", "areaServed": CO['marketCodes']}],
+                            + [{"@type": "ContactPoint", "telephone": tel_href(CT['mobile']).replace('tel:',''), "contactType": "customer service", "areaServed": CO['marketCodes']}],
             "address": {"@type": "PostalAddress", "streetAddress": a['street'], "addressLocality": a['city'], "addressCountry": a['country']},
             "sameAs": [v['url'] for k, v in SITES.items() if v['url'] != base],
             "areaServed": [{"@type": "Country", "name": n} for n in CO['markets']]}
@@ -108,7 +108,7 @@ def org_ld(base):
 def local_ld(base, name, image):
     a = CO['address']
     return {"@type": "LocalBusiness", "@id": base + "/#business", "name": name, "image": image, "url": base + "/",
-            "email": CT['email'], "telephone": CT['landlineIntl'], "priceRange": "$$",
+            "email": CT['email'], "telephone": tel_href(CT['mobile']).replace('tel:',''), "priceRange": "$$",
             "address": {"@type": "PostalAddress", "streetAddress": a['street'], "addressLocality": a['city'], "addressRegion": a['region'], "addressCountry": a['country']},
             "areaServed": [{"@type": "Country", "name": n} for n in CO['markets']], "parentOrganization": {"@id": base + "/#org"}}
 

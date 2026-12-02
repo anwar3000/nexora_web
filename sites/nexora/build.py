@@ -51,7 +51,7 @@ FOOTER = f'''<footer><div class="wrap">
     </ul></div>
     <div><h4>Get in touch</h4><ul>
       <li><a href="https://wa.me/{WA}" data-wa>WhatsApp us</a></li>
-      <li><a href="{llct.tel_href(CT['mobile'])}">{CT['mobile']}</a> (mobile)</li>
+      <li><a href="{llct.tel_href(CT['mobile'])}">{CT['mobile']}</a> (phone &amp; WhatsApp)</li>
       <li><a href="{llct.tel_href(CT['landline'])}">{CT['landline']}</a> (landline)</li>
       {''.join(f'<li><a href="mailto:{e}">{e}</a></li>' for e in CT['emails'])}
       <li><span style="color:var(--mut);font-size:.94rem">{CO['address']['street']}, {CO['address']['city']}, UAE</span></li>

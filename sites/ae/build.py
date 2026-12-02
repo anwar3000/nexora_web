@@ -39,7 +39,8 @@ FOOTER = f'''<footer><div class="wrap">
     </ul></div>
     <div><h4>Contact</h4><ul>
       <li><a href="https://wa.me/{WA}" data-wa>WhatsApp {esc(CT['mobile'])}</a></li>
-      <li><a href="{{{{TEL_LANDLINE}}}}">Tel {esc(CT['landline'])}</a></li>
+      <li><a href="{{{{TEL_MOBILE}}}}">Phone {esc(CT['mobile'])}</a></li>
+      <li><a href="{{{{TEL_LANDLINE}}}}">Landline {esc(CT['landline'])}</a></li>
       <li><a href="mailto:{CT['email']}">{CT['email']}</a></li>
       <li>{{{{ADDRESS}}}}</li>
       <li>{{{{HOURS}}}}</li>
