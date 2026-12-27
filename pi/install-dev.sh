@@ -5,6 +5,7 @@
 #
 #    curl -fsSL https://raw.githubusercontent.com/anwar3000/nexora_web/main/pi/install-dev.sh | sudo bash
 #
+#  Or from a zip copied over (no GitHub needed):   sudo bash install-dev.sh ~/dev-v1.1.11.zip
 #  Then open  http://<this machine>:4040   (office network only)
 #  Options:  LLCT_DEV_PORT=4040  LLCT_LAN=192.168.10.0/24  LLCT_DEV_PASS=…  LLCT_YES=1
 #  Safe to run again: updates the console, keeps your settings.
@@ -26,6 +27,7 @@ ask()  { local q=$1 def=${2:-} a; [[ "${LLCT_YES:-0}" == 1 || $TTY == /dev/null 
 asks() { local q=$1 a; [[ "${LLCT_YES:-0}" == 1 || $TTY == /dev/null ]] && { echo ""; return; }
          read -r -s -p "   $q: " a <"$TTY" || true; echo >&2; echo "$a"; }
 [[ $EUID -eq 0 ]] || die "Please run with sudo."
+ZIP=${1:-}; [[ -z $ZIP || -f $ZIP ]] || die "zip not found: $ZIP"
 port_user() { ss -ltnpH "sport = :$1" 2>/dev/null | sed -nE 's/.*users:\(\("([^"]+)".*/\1/p' | head -1; }
 
 echo "${B}LLCT Dev console — installer${N}  ($(hostname), $(. /etc/os-release; echo "$PRETTY_NAME"))"
@@ -49,7 +51,7 @@ if [[ $APACHE_NEW == 1 ]]; then
   trap 'rm -f /usr/sbin/policy-rc.d' EXIT
 fi
 apt-get update -qq || warn "apt-get update reported problems — continuing"
-apt-get install -y -qq apache2 libapache2-mod-php php-cli php-sqlite3 php-zip php-mbstring php-xml git curl ca-certificates >/dev/null \
+apt-get install -y -qq apache2 libapache2-mod-php php-cli php-sqlite3 php-zip php-mbstring php-xml git curl ca-certificates unzip >/dev/null \
   || die "package install failed"
 rm -f /usr/sbin/policy-rc.d; trap - EXIT
 a2enmod -q rewrite headers setenvif alias >/dev/null
@@ -65,21 +67,31 @@ grep -qE "^\s*Listen\s+$PORT\s*$" /etc/apache2/ports.conf || echo "Listen $PORT"
 
 # ------------------------------------------------------------------------------------------
 step "3. Dev console files"
-if [[ -d $REPO/.git ]]; then git -C "$REPO" fetch -q origin main && git -C "$REPO" reset -q --hard origin/main
-else rm -rf "$REPO"; git clone -q --depth 20 "$REPO_URL" "$REPO"; fi
 mkdir -p "$WEB/dev"
-cp -a "$REPO/dev/." "$WEB/dev/"
+if [[ -n $ZIP ]]; then
+  TMPD=$(mktemp -d); unzip -q -o "$ZIP" -d "$TMPD"
+  SRC=$TMPD; [[ -f $SRC/index.php ]] || SRC=$(dirname "$(find "$TMPD" -name index.php -path '*dev*' | head -1)" 2>/dev/null || echo "$TMPD")
+  [[ -f $SRC/index.php && -f $SRC/lib.php ]] || die "this zip does not look like the Dev console (no index.php / lib.php)"
+  cp -a "$SRC/." "$WEB/dev/"; rm -rf "$TMPD"; FROM="zip $(basename "$ZIP")"
+else
+  if [[ -d $REPO/.git ]]; then git -C "$REPO" fetch -q origin main && git -C "$REPO" reset -q --hard origin/main
+  else rm -rf "$REPO"; git clone -q --depth 20 "$REPO_URL" "$REPO"; fi
+  cp -a "$REPO/dev/." "$WEB/dev/"; FROM="git $(git -C "$REPO" rev-parse --short HEAD)"
+fi
 install -d -m 770 -o www-data -g www-data /var/lib/llct /var/lib/llct/staging /var/lib/llct/backups
 chown -R www-data:www-data "$WEB/dev"
 usermod -aG video www-data 2>/dev/null || true
-ok "installed in $WEB/dev  (version $(cat "$WEB/dev/VERSION" 2>/dev/null || echo ?), from git $(git -C "$REPO" rev-parse --short HEAD))"
+ok "installed in $WEB/dev  (version $(cat "$WEB/dev/VERSION" 2>/dev/null || echo ?), from $FROM)"
 
 # ------------------------------------------------------------------------------------------
 step "4. Office network + settings"
 DETECTED=$( (ip -o -4 route show scope link 2>/dev/null || true) | awk '$1 ~ /\// && $1 !~ /^(169\.254|172\.1[6-9]|172\.2|172\.3|10\.)/ {print $1; exit}')
 LAN=${LLCT_LAN:-$(ask "Office network allowed to open it (CIDR)" "${DETECTED:-192.168.10.0/24}")}
 mkdir -p /etc/llct
-[[ -f $CONF ]] || install -m 640 -o root -g www-data "$REPO/pi/config.sample.php" "$CONF"
+if [[ ! -f $CONF ]]; then
+  if [[ -f $REPO/pi/config.sample.php ]]; then install -m 640 -o root -g www-data "$REPO/pi/config.sample.php" "$CONF"
+  else printf '<?php\nreturn [];\n' > "$CONF"; fi
+fi
 DEV_PASS=${LLCT_DEV_PASS:-}
 if [[ -z $DEV_PASS ]] && ! grep -qE "'dev_password_hash'\s*=>\s*'\\\$" "$CONF"; then
   DEV_PASS=$(asks "Dev console password (optional — Enter for none, office network only)")
