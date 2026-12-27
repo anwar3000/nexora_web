@@ -148,6 +148,22 @@ Cloudflare Tunnel uses them (`localhost:404x`), and on the office network the sa
 outside they are only reachable through the tunnel (i.e. as the real domains).
 Links are on the Dev console Health page. (`http://192.168.10.250/ae` does not exist: by IP address only `/dev` is served.)
 
+## Moving to another server (e.g. the Pi Cloud server) — with fall-back to the Pi
+
+All three run **on the new server** (192.168.10.251). The Pi keeps running unchanged.
+
+| Step | Command |
+|---|---|
+| Dev console only (health + deploys, port 4040, port 80 untouched) | `curl -fsSL https://raw.githubusercontent.com/anwar3000/nexora_web/main/pi/install-dev.sh \| sudo bash` |
+| Check (SSH to Pi, ports, sizes — changes nothing) | `sudo bash /opt/llct-sites/pi/move-to-server.sh --check` |
+| Copy everything + install + test | `sudo bash /opt/llct-sites/pi/move-to-server.sh` |
+| Copy the newest data again (just before switching) | `sudo bash /opt/llct-sites/pi/move-to-server.sh --sync` |
+| Keep the Pi current every night (after switching) | `sudo bash /opt/llct-sites/pi/sync-to-pi.sh --enable` |
+
+**Switch** a site: Cloudflare › Tunnels › Routes › Service URL `http://localhost:4041` → `http://192.168.10.251:4041`
+(the tunnel stays on the Pi). **Switch back**: put `http://localhost:4041` again — the Pi serves it within seconds.
+If you switch back for good, run `sync-to-pi.sh --disable` first so the server doesn't copy older data over the Pi.
+
 ## 6. Everyday use
 
 | Task | How |

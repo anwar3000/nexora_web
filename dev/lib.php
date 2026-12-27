@@ -366,7 +366,9 @@ function health_snapshot(bool $full = false): array {
     }
 
     $svc = [];
-    $names = ['apache2' => 'Apache (websites)', 'cloudflared' => 'Cloudflare Tunnel', 'mariadb' => 'MariaDB (WordPress)', 'cron' => 'Cron'];
+    // which services to watch — set 'dev_services' in /etc/llct/config.php to change (e.g. add your Pi Cloud or Immich service)
+    $names = cfg()['dev_services'] ?? ['apache2' => 'Apache (websites)', 'cloudflared' => 'Cloudflare Tunnel', 'mariadb' => 'MariaDB (WordPress)', 'cron' => 'Cron'];
+    $names = array_filter($names, function ($k) { return (bool)preg_match('/^[A-Za-z0-9@._-]+$/', (string)$k); }, ARRAY_FILTER_USE_KEY);
     $st = sh('systemctl is-active ' . implode(' ', array_keys($names)));
     if ($st !== null) { $lines = explode("\n", $st); $i = 0; foreach ($names as $k => $l) $svc[] = ['name' => $k, 'label' => $l, 'state' => trim($lines[$i++] ?? 'unknown')]; }
 
@@ -379,7 +381,9 @@ function health_snapshot(bool $full = false): array {
         'uptime' => $up, 'net' => $net, 'disks' => $disks, 'throttle' => $thr, 'services' => $svc,
     ];
     if ($full) {
-        $h['model'] = rtrim((string)rf('/proc/device-tree/model'), "\0") ?: php_uname('m');
+        $h['model'] = rtrim((string)rf('/proc/device-tree/model'), "\0")
+            ?: trim(((string)rf('/sys/class/dmi/id/sys_vendor')) . ' ' . ((string)rf('/sys/class/dmi/id/product_name')))
+            ?: php_uname('m');
         $os = []; foreach (file('/etc/os-release') ?: [] as $l) if (preg_match('/^(\w+)="?([^"]*)"?/', trim($l), $m)) $os[$m[1]] = $m[2];
         $h['os'] = $os['PRETTY_NAME'] ?? php_uname('s'); $h['kernel'] = php_uname('r'); $h['hostname'] = gethostname();
         $h['ips'] = sh('hostname -I') ?? ($_SERVER['SERVER_ADDR'] ?? '');
