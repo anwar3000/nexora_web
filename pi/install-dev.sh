@@ -55,6 +55,9 @@ apt-get install -y -qq apache2 libapache2-mod-php php-cli php-sqlite3 php-zip ph
   || die "package install failed"
 rm -f /usr/sbin/policy-rc.d; trap - EXIT
 a2enmod -q rewrite headers setenvif alias >/dev/null
+for d in /etc/php/*/apache2/conf.d; do   # zip uploads up to 512 MB (PHP's default is 2 MB)
+  printf 'upload_max_filesize = 512M\npost_max_size = 520M\nmax_execution_time = 600\nmax_input_time = 600\nmemory_limit = 256M\n' > "$d/99-llct.ini"
+done
 ok "PHP $(php -r 'echo PHP_VERSION;') · $(apache2 -v | head -1 | sed 's/Server version: //')"
 
 # Apache must not grab port 80 if something else owns it (or if Apache was only installed for this)
@@ -79,6 +82,7 @@ else
   cp -a "$REPO/dev/." "$WEB/dev/"; FROM="git $(git -C "$REPO" rev-parse --short HEAD)"
 fi
 install -d -m 770 -o www-data -g www-data /var/lib/llct /var/lib/llct/staging /var/lib/llct/backups
+for d in nexora ae o2iot net shared; do mkdir -p "$WEB/$d"; chown -R www-data:www-data "$WEB/$d"; done   # deploy targets writable
 chown -R www-data:www-data "$WEB/dev"
 usermod -aG video www-data 2>/dev/null || true
 ok "installed in $WEB/dev  (version $(cat "$WEB/dev/VERSION" 2>/dev/null || echo ?), from $FROM)"

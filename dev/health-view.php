@@ -37,7 +37,7 @@ $fmtUp = function (float $s): string { $d = intdiv((int)$s, 86400); $hh = intdiv
     </table><small class="mut">at page load · <a href="?tab=health">refresh</a></small></div>
 </section>
 
-<section class="card"><h3>Websites on this Pi</h3>
+<section class="card"><h3>Websites on <?= $h($H['hostname']) ?></h3>
   <table class="mini"><tr><th>Site</th><th>Folder</th><th>Live version</th><th>Deployed</th><th>Visitors <small>(today / total)</small></th><th>Size</th><th>Status</th></tr>
   <?php foreach ($H['sites'] as $s): $v = $s['version'] ?? []; ?>
     <tr><td><b><?= $h($s['label']) ?></b><?php $pp = ['nexora' => 4041, 'ae' => 4042, 'o2iot' => 4043, 'net' => 4044][$s['key']] ?? null; if ($pp && $s['exists']): ?><br><a href="http://<?= $h(explode(':', $_SERVER['HTTP_HOST'])[0]) ?>:<?= $pp ?>/" target="_blank" rel="noopener"><small>preview :<?= $pp ?> ↗</small></a><?php endif; ?></td><td><code><?= $h($s['path']) ?></code></td><td><?= !empty($v['version']) ? 'v' . $h($v['version']) : '—' ?></td>
